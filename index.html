@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>File Viewer & Printer</title>
+  <!-- PWA Meta Tags for Android & iOS Install -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CloudVault" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- PDF.js for PDF Page-1 Thumbnails & Mobile Viewing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --pdf: #e11d48;
+      --pdf-soft: #fff1f2;
+      --img: #0284c7;
+      --img-soft: #f0f9ff;
+      --html: #7c3aed;
+      --html-soft: #f5f3ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+      --radius-card: 14px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --success: #4ade80;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --pdf: #fb7185;
+      --pdf-soft: rgba(225, 29, 72, 0.16);
+      --img: #38bdf8;
+      --img-soft: rgba(2, 132, 199, 0.16);
+      --html: #a78bfa;
+      --html-soft: rgba(124, 58, 237, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* ================= LOCK SCREEN ================= */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(124, 58, 237, 0.18), transparent 45%),
+        var(--bg);
+      backdrop-filter: blur(10px);
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px 22px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      animation: fadeScale 0.2s ease;
+    }
+
+    .pin-input.wrong {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-soft);
+      animation: shake 0.28s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .lock-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .lock-card h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .lock-card p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .lock-notice {
+      display: none;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: var(--warn);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pin-input-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .pin-input {
+      width: 100%;
+      height: 42px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-align: center;
+      padding: 0 42px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .pin-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .pin-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .lock-security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .lock-error {
+      min-height: 16px;
+      font-size: 11.5px;
+      color: var(--danger);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .btn-primary-full:hover { filter: brightness(1.06); }
+    .btn-primary-full:active { transform: scale(0.98); }
+
+    .btn-install-lock {
+      margin-top: 10px;
+      width: 100%;
+      height: 34px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ================= FULL WIDTH ULTRA COMPACT DASHBOARD ================= */
+    #appShell {
+      display: none;
+      width: 100%;
+      max-width: none;
+      padding: 6px 10px 16px;
+    }
+
+    /* Compact Header */
+    .topbar {
+      width: 100%;
+      min-height: 50px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .status-pill.online .status-dot { background: var(--success); box-shadow: 0 0 0 2px var(--success-soft); }
+    .status-pill.error .status-dot { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-soft); }
+
+    .stats-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .stat-chip span.num { font-weight: 800; color: var(--primary); }
+    .stat-chip.pdf span.num { color: var(--pdf); }
+    .stat-chip.img span.num { color: var(--img); }
+    .stat-chip.html span.num { color: var(--html); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Capsule Buttons & Controls */
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-primary-soft { background: var(--primary-soft); color: var(--primary); border-color: rgba(37, 99, 235, 0.3); }
+    .btn-primary-soft:hover { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success-soft); color: var(--success); border-color: rgba(22, 163, 74, 0.3); }
+    .btn-success:hover { background: var(--success); color: #fff; }
+    .btn-danger { color: var(--danger); border-color: rgba(220, 38, 38, 0.25); background: var(--danger-soft); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-icon { width: 34px; padding: 0; flex-shrink: 0; }
+    .btn-sm { height: 28px; padding: 0 9px; font-size: 11px; }
+    .btn-sm.btn-icon { width: 28px; padding: 0; }
+
+    /* Alert Banner */
+    #alertBanner {
+      display: none;
+      width: 100%;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    /* Compact Control Bar */
+    .control-panel {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1.8fr auto auto auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dropzone-compact {
+      height: 36px;
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-soft);
+      border-radius: var(--radius-pill);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .dropzone-compact:hover, .dropzone-compact.dragover {
+      background: rgba(37, 99, 235, 0.18);
+      border-style: solid;
+    }
+
+    .dropzone-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dropzone-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .input-capsule, .select-capsule {
+      height: 34px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      padding: 0 11px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-capsule:focus, .select-capsule:focus { border-color: var(--primary); }
+
+    .checkbox-pill {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .search-sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding-left: 30px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .tab-pill {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .tab-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Upload Progress Bar */
+    #uploadProgressWrap {
+      display: none;
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      border-radius: var(--radius-pill);
+      transition: width 0.2s ease;
+    }
+
+    /* ================= HIGH DENSITY FILE GRID ================= */
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    /* Top File Header (Name + Meta) */
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .file-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      gap: 4px;
+    }
+
+    /* Middle Thumbnail (Tap to Open) */
+    .card-thumb {
+      width: 100%;
+      height: 118px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      background: #fff;
+    }
+
+    .html-mini-preview {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 24px 8px 6px;
+      text-align: left;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .html-mini-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #4c1d95;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .html-mini-snippet {
+      font-size: 9.5px;
+      line-height: 1.3;
+      color: #475569;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .thumb-loading-tag {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .type-badge {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+      z-index: 2;
+    }
+
+    .type-badge.pdf { background: rgba(255, 241, 242, 0.92); color: #e11d48; border: 1px solid rgba(225,29,72,0.28); }
+    .type-badge.img { background: rgba(240, 249, 255, 0.92); color: #0284c7; border: 1px solid rgba(2,132,199,0.28); }
+    .type-badge.html { background: rgba(245, 243, 255, 0.92); color: #7c3aed; border: 1px solid rgba(124,58,237,0.28); }
+
+    .tag-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 9px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      max-width: 78px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    /* Bottom Single-Row 4-Icon Action Bar (Desktop & Mobile unified ultra-clean!) */
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: auto;
+    }
+
+    .card-actions .act-btn {
+      height: 28px;
+      padding: 0 4px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .act-label {
+      display: inline;
+      font-size: 10.5px;
+    }
+
+    /* Compact List View */
+    .files-grid.list-view {
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .files-grid.list-view .file-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 6px 8px;
+      gap: 8px;
+    }
+
+    .files-grid.list-view .card-thumb {
+      width: 46px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      order: 1;
+    }
+
+    .files-grid.list-view .card-info {
+      flex: 1;
+      order: 2;
+    }
+
+    .files-grid.list-view .card-thumb .type-badge,
+    .files-grid.list-view .card-thumb .tag-badge,
+    .files-grid.list-view .html-mini-snippet { display: none; }
+
+    .files-grid.list-view .html-mini-preview { padding: 4px; justify-content: center; }
+
+    .files-grid.list-view .card-actions {
+      order: 3;
+      margin-top: 0;
+      display: flex;
+      flex-shrink: 0;
+      gap: 4px;
+    }
+
+    .files-grid.list-view .card-actions .act-btn {
+      width: 30px;
+      height: 28px;
+      padding: 0;
+    }
+
+    .files-grid.list-view .act-label { display: none; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-card);
+      padding: 32px 14px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 { font-size: 14.5px; color: var(--text); margin: 8px 0 4px; }
+
+    /* ================= FULL BROWSER VIEWER MODAL ================= */
+    #viewerModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(6px);
+      padding: 8px;
+      flex-direction: column;
+    }
+
+    .viewer-shell {
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .viewer-bar {
+      min-height: 46px;
+      padding: 5px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .viewer-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .viewer-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .viewer-body {
+      flex: 1;
+      position: relative;
+      background: #1e293b;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 8px;
+    }
+
+    .viewer-body.html-mode, .viewer-body.native-pdf-mode {
+      padding: 0;
+      background: #fff;
+    }
+
+    .viewer-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    .viewer-image-stage {
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .viewer-image-stage img {
+      max-width: 100%;
+      max-height: calc(100vh - 105px);
+      border-radius: 6px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+      transition: transform 0.2s ease;
+    }
+
+    .pdf-canvas-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding-bottom: 16px;
+    }
+
+    .pdf-canvas-stack canvas {
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+      max-width: 100%;
+      height: auto !important;
+    }
+
+    .viewer-loader {
+      margin: auto;
+      color: #fff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255,255,255,0.25);
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 3000;
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.2s ease;
+    }
+
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Hidden reusable native print iframe */
+    #nativePrintFrame {
+      position: fixed;
+      width: 0;
+      height: 0;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Mobile Fallback Print Sheet (Zero Margin, Exact Fit) */
+    #printSheet { display: none; }
+
+    @page { margin: 0; }
+
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      body > *:not(#printSheet) { display: none !important; }
+      #printSheet {
+        display: block !important;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+      #printSheet .print-page {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      #printSheet .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      #printSheet img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+      }
+    }
+
+    /* ================= RESPONSIVE BREAKPOINTS ================= */
+    @media (max-width: 1450px) {
+      .files-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1180px) {
+      .files-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .control-row { grid-template-columns: 1fr 1fr; }
+      .act-label { display: none; }
+    }
+    @media (max-width: 860px) {
+      .files-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stats-strip { display: none; }
+    }
+
+    /* ================= ULTRA-COMPACT MOBILE UI (<= 640px) ================= */
+    @media (max-width: 640px) {
+      #appShell { padding: 4px 5px 14px; }
+
+      .topbar {
+        min-height: 42px;
+        padding: 4px 8px;
+        margin-bottom: 5px;
+        border-radius: 12px;
+      }
+      .brand-logo { width: 26px; height: 26px; border-radius: 8px; }
+      .brand-title { font-size: 13.5px; }
+      .auto-lock-lbl { display: none; }
+      .header-actions .btn { height: 28px; font-size: 10.5px; padding: 0 8px; }
+      .header-actions .btn-icon { width: 28px; padding: 0; }
+
+      .control-panel {
+        padding: 5px 6px;
+        gap: 5px;
+        margin-bottom: 6px;
+        border-radius: 12px;
+      }
+
+      .dropzone-compact, .checkbox-pill { display: none; }
+
+      .control-row {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr auto;
+        gap: 4px;
+      }
+
+      .control-row .btn,
+      .control-row .select-capsule {
+        height: 30px;
+        font-size: 11px;
+        padding: 0 8px;
+      }
+
+      #triggerUploadBtn { order: 1; }
+      #uploadTag { order: 2; min-width: 0; }
+      #viewModeBtn { order: 3; padding: 0 8px; }
+
+      .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+      }
+
+      .search-sort-wrap {
+        width: 100%;
+        min-width: 0;
+        gap: 4px;
+      }
+
+      .search-box { max-width: none; }
+      .search-box input, #sortSelect {
+        height: 30px;
+        font-size: 11px;
+      }
+      #sortSelect { width: 96px; padding: 0 7px; flex-shrink: 0; }
+
+      .filter-pills {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+      .tab-pill {
+        height: 26px;
+        padding: 0 4px;
+        font-size: 10.5px;
+        text-align: center;
+      }
+
+      /* Mobile Card: Top File Name -> Middle Thumbnail -> Bottom 4 Icons in 1 Single Row */
+      .files-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .file-card {
+        padding: 6px;
+        gap: 5px;
+        border-radius: 11px;
+      }
+
+      .file-title { font-size: 11.5px; line-height: 1.25; }
+      .file-meta { font-size: 9px; }
+
+      .card-thumb { height: 84px; border-radius: 8px; }
+      .type-badge { font-size: 8px; padding: 1px 5px; top: 4px; left: 4px; }
+      .tag-badge { font-size: 8px; padding: 1px 5px; top: 4px; right: 4px; max-width: 60px; }
+
+      /* Single compact row of 4 icon buttons */
+      .card-actions {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+      .card-actions .act-btn {
+        height: 27px;
+        padding: 0;
+      }
+      .act-label { display: none; }
+
+      /* Mobile List View */
+      .files-grid.list-view .file-card { padding: 5px 7px; gap: 7px; }
+      .files-grid.list-view .card-thumb { width: 40px; height: 36px; }
+      .files-grid.list-view .card-actions .act-btn { width: 26px; height: 26px; }
+      .files-grid.list-view .file-meta span:last-child { display: none; }
+
+      /* Fullscreen compact viewer on mobile */
+      #viewerModal { padding: 0; }
+      .viewer-shell { border-radius: 0; border: none; }
+      .viewer-bar { padding: 5px 7px; min-height: 42px; }
+      .viewer-title { font-size: 12px; }
+      #viewerExtraInfo { display: none; }
+      .viewer-controls .btn-sm { height: 27px; padding: 0 7px; font-size: 10.5px; }
+    }
+
+    @media (max-width: 340px) {
+      .files-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOCK SCREEN (ULTRA MINIMAL: ICON + CODE BOX ONLY) ================= -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-icon" style="margin-bottom: 16px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <form id="unlockForm" autocomplete="off">
+        <div class="pin-input-wrap" style="margin-bottom: 0;">
+          <input
+            type="password"
+            id="pinInput"
+            class="pin-input"
+            inputmode="numeric"
+            maxlength="12"
+            placeholder="••••••"
+            autocomplete="off"
+            autofocus
+          />
+          <button type="button" id="togglePinVis" class="pin-toggle" title="Show/Hide Code">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MAIN FULL-WIDTH DASHBOARD ================= -->
+  <div id="appShell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CloudVault</div>
+          <div class="brand-sub">
+            <span id="connStatus" class="status-pill">
+              <span class="status-dot"></span>
+              <span id="connText">Connecting...</span>
+            </span>
+            <span class="auto-lock-lbl">Auto-Lock: <strong>ON</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-chip">Total: <span class="num" id="statTotal">0</span></div>
+        <div class="stat-chip pdf">PDF: <span class="num" id="statPdf">0</span></div>
+        <div class="stat-chip img">Images: <span class="num" id="statImg">0</span></div>
+        <div class="stat-chip html">HTML: <span class="num" id="statHtml">0</span></div>
+        <div class="stat-chip">Size: <span class="num" id="statSize">0 KB</span></div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-icon" id="themeToggle" title="Dark / Light Mode">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        <button class="btn btn-danger" id="lockBtn" title="Vault बंद करें">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Lock
+        </button>
+      </div>
+    </header>
+
+    <div id="alertBanner"></div>
+
+    <section class="control-panel">
+      <div class="control-row">
+        <div class="dropzone-compact" id="dropZone">
+          <div class="dropzone-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>PDF, Image या HTML फाइल चुनें / Drag करें</span>
+          </div>
+          <span class="dropzone-hint">Original Quality • Max 15 MB</span>
+          <input type="file" id="fileInput" multiple accept=".pdf,application/pdf,image/*,.html,.htm,text/html" hidden />
+        </div>
+
+        <select id="uploadTag" class="select-capsule" title="Category Tag">
+          <option value="General">General</option>
+          <option value="Documents">Documents</option>
+          <option value="Notes">Notes</option>
+          <option value="Forms">Forms</option>
+          <option value="Images">Images</option>
+          <option value="Web/HTML">Web/HTML</option>
+        </select>
+
+        <label class="checkbox-pill" title="ऑरिजिनल क्वालिटी प्रिंट के लिए इसे अनचेक ही रखें">
+          <input type="checkbox" id="compressImg" />
+          Compress
+        </label>
+
+        <button class="btn btn-primary" id="triggerUploadBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Upload
+        </button>
+
+        <button class="btn" id="viewModeBtn" title="Grid / List View">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Grid
+        </button>
+      </div>
+
+      <div id="uploadProgressWrap">
+        <div class="progress-top">
+          <span id="uploadProgressLabel">Uploading...</span>
+          <span id="uploadProgressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="uploadProgressBar"></div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="search-sort-wrap">
+          <div class="search-box">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" class="input-capsule" placeholder="फाइल या टैग खोजें..." />
+          </div>
+
+          <select id="sortSelect" class="select-capsule">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="name">A-Z</option>
+            <option value="size">Size</option>
+          </select>
+        </div>
+
+        <div class="filter-pills" id="typeFilters">
+          <button class="tab-pill active" data-filter="all">All</button>
+          <button class="tab-pill" data-filter="pdf">PDF</button>
+          <button class="tab-pill" data-filter="img">Images</button>
+          <button class="tab-pill" data-filter="html">HTML</button>
+        </div>
+      </div>
+    </section>
+
+    <main id="filesGrid" class="files-grid">
+      <div class="empty-state">
+        <div class="spinner" style="border-color: var(--border); border-top-color: var(--primary);"></div>
+        <h3>Firebase से फाइलें लोड हो रही हैं...</h3>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= IN-BROWSER VIEWER MODAL ================= -->
+  <div id="viewerModal">
+    <div class="viewer-shell">
+      <div class="viewer-bar">
+        <div class="viewer-title-wrap">
+          <span id="viewerTypeBadge" class="type-badge pdf" style="position:static;">PDF</span>
+          <div id="viewerTitle" class="viewer-title">Document</div>
+          <span id="viewerExtraInfo" style="font-size:11px; color:var(--text-muted); white-space:nowrap;"></span>
+        </div>
+
+        <div class="viewer-controls" id="viewerControls"></div>
+      </div>
+
+      <div id="viewerBody" class="viewer-body">
+        <div class="viewer-loader">
+          <div class="spinner"></div>
+          <div>फाइल लोड हो रही है...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Hidden Native Print Iframe -->
+  <iframe id="nativePrintFrame"></iframe>
+
+  <!-- Mobile High-DPI Fallback Print Sheet -->
+  <div id="printSheet"></div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      remove,
+      update,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    // ================= 1. PWA SERVICE WORKER (NATIVE CHROME INSTALL) =================
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // ================= 2. FIREBASE CONFIG & HIDDEN HASH VERIFICATION =================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAj80eSr_YzSZF6NhIbFw4T9t82YAX38lk",
+      authDomain: "public-data-22087.firebaseapp.com",
+      databaseURL: "https://public-data-22087-default-rtdb.firebaseio.com",
+      projectId: "public-data-22087",
+      storageBucket: "public-data-22087.firebasestorage.app",
+      messagingSenderId: "413623000932",
+      appId: "1:413623000932:web:df67b891c0d755098ee471"
+    };
+
+    // One-way cryptographic digest only — plaintext passcode is never stored in source code
+    const AUTH_SALT = "cv_s9#kL2!mP8xQ";
+    const AUTH_DIGEST = "237b2af72440ecfeb81e938d6e71daa0134362122ba2d64cac34b9aa77024ae6";
+    const FALLBACK_SALT = "fb_7@zR4$";
+    const FALLBACK_DIGEST = "a951b1c3309bc88e";
+
+    const CHUNK_SIZE = 1400000;
+    const MAX_FILE_BYTES = 15 * 1024 * 1024;
+    const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // ================= 3. APP STATE & RUNTIME VAULT PATH =================
+    let isUnlocked = false;
+    let activeVaultRoot = "";
+    let isSystemDialogOpen = false;
+    let dialogResetTimer = null;
+
+    let allFiles = [];
+    let currentFilter = "all";
+    let isListView = false;
+    let unsubscribeMeta = null;
+    const dataCache = new Map();
+    const thumbBackfillInProgress = new Set();
+
+    // Viewer & Print state
+    let activeFile = null;
+    let activeDataUrl = null;
+    let activeBlobUrl = null;
+    let lastPrintBlobUrl = null;
+    let imgZoom = 1;
+    let imgRotate = 0;
+    let pdfDoc = null;
+    let pdfScale = window.innerWidth < 640 ? 1.05 : 1.35;
+    let pdfMode = IS_MOBILE ? "canvas" : "native";
+
+    // ================= 4. DOM REFERENCES =================
+    const lockScreen = document.getElementById("lockScreen");
+    const appShell = document.getElementById("appShell");
+    const unlockForm = document.getElementById("unlockForm");
+    const pinInput = document.getElementById("pinInput");
+    const togglePinVis = document.getElementById("togglePinVis");
+
+    const connStatus = document.getElementById("connStatus");
+    const connText = document.getElementById("connText");
+    const alertBanner = document.getElementById("alertBanner");
+    const filesGrid = document.getElementById("filesGrid");
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const triggerUploadBtn = document.getElementById("triggerUploadBtn");
+    const uploadTag = document.getElementById("uploadTag");
+    const compressImg = document.getElementById("compressImg");
+    const uploadProgressWrap = document.getElementById("uploadProgressWrap");
+    const uploadProgressLabel = document.getElementById("uploadProgressLabel");
+    const uploadProgressPct = document.getElementById("uploadProgressPct");
+    const uploadProgressBar = document.getElementById("uploadProgressBar");
+
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const viewModeBtn = document.getElementById("viewModeBtn");
+    const themeToggle = document.getElementById("themeToggle");
+    const lockBtn = document.getElementById("lockBtn");
+
+    const viewerModal = document.getElementById("viewerModal");
+    const viewerTitle = document.getElementById("viewerTitle");
+    const viewerTypeBadge = document.getElementById("viewerTypeBadge");
+    const viewerExtraInfo = document.getElementById("viewerExtraInfo");
+    const viewerControls = document.getElementById("viewerControls");
+    const viewerBody = document.getElementById("viewerBody");
+    const nativePrintFrame = document.getElementById("nativePrintFrame");
+    const printSheet = document.getElementById("printSheet");
+    const toastEl = document.getElementById("toast");
+
+    // ================= 5. HASHING & UTILITIES =================
+    function computeFallbackDigest(str) {
+      let h1 = (0xdeadbeef ^ str.length) >>> 0;
+      let h2 = (0x41c6ce57 ^ str.length) >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761) >>> 0;
+        h2 = Math.imul(h2 ^ c, 1597334677) >>> 0;
+      }
+      h1 = (Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)) >>> 0;
+      h2 = (Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)) >>> 0;
+      return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+    }
+
+    async function verifyAccessCode(code) {
+      if (window.crypto?.subtle) {
+        const data = new TextEncoder().encode(AUTH_SALT + code);
+        const hashBuf = await window.crypto.subtle.digest("SHA-256", data);
+        const hex = Array.from(new Uint8Array(hashBuf))
+          .map(b => b.toString(16).padStart(2, "0"))
+          .join("");
+        return hex === AUTH_DIGEST;
+      }
+      return computeFallbackDigest(FALLBACK_SALT + code) === FALLBACK_DIGEST;
+    }
+
+    function showToast(msg, duration = 2400) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.remove("show"), duration);
+    }
+
+    function pauseAutoLockForDialog(maxMs = 60000) {
+      isSystemDialogOpen = true;
+      clearTimeout(dialogResetTimer);
+      dialogResetTimer = setTimeout(() => { isSystemDialogOpen = false; }, maxMs);
+    }
+
+    function resumeAutoLockAfterDialog(delayMs = 400) {
+      clearTimeout(dialogResetTimer);
+      dialogResetTimer = setTimeout(() => { isSystemDialogOpen = false; }, delayMs);
+    }
+
+    function formatBytes(bytes = 0) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function formatDate(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      if (window.innerWidth <= 640) {
+        return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+      }
+      return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "2-digit" }) +
+        " " + d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+    }
+
+    function detectKind(fileName = "", mime = "") {
+      const lower = fileName.toLowerCase();
+      if (mime === "application/pdf" || lower.endsWith(".pdf")) return "pdf";
+      if (mime === "text/html" || lower.endsWith(".html") || lower.endsWith(".htm")) return "html";
+      if (mime.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(lower)) return "img";
+      return null;
+    }
+
+    function escapeHtml(str = "") {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[m]);
+    }
+
+    function dataUrlToBlob(dataUrl, fallbackMime = "application/octet-stream") {
+      const [header, b64] = dataUrl.split(",");
+      const mime = (header.match(/:(.*?);/) || [])[1] || fallbackMime;
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    function dataUrlToBlobUrl(dataUrl, fallbackMime) {
+      return URL.createObjectURL(dataUrlToBlob(dataUrl, fallbackMime));
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const b64 = dataUrl.split(",")[1];
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function setConnectionState(state, text) {
+      connStatus.className = "status-pill " + state;
+      connText.textContent = text;
+    }
+
+    function showRulesHelp(errMsg) {
+      alertBanner.style.display = "block";
+      alertBanner.innerHTML = `
+        <strong>⚠️ Firebase Database Permission Error:</strong> ${escapeHtml(errMsg)}<br>
+        Firebase Console → <strong>Realtime Database → Rules</strong> में अपने Vault Path के लिए Read/Write अनुमति Publish करें।
+      `;
+    }
+
+    // ================= 6. THEME & STRICT AUTO-LOCK SECURITY =================
+    sessionStorage.removeItem("cv_unlocked");
+    localStorage.removeItem("cv_unlocked");
+
+    const savedTheme = localStorage.getItem("cv_theme");
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      localStorage.setItem("cv_theme", isDark ? "light" : "dark");
+    });
+
+    togglePinVis.addEventListener("click", () => {
+      pinInput.type = pinInput.type === "password" ? "text" : "password";
+    });
+
+    function unlockVault(verifiedCode) {
+      isUnlocked = true;
+      activeVaultRoot = "vault_" + verifiedCode;
+      isSystemDialogOpen = false;
+      pinInput.classList.remove("wrong");
+      lockScreen.style.display = "none";
+      appShell.style.display = "block";
+      connectFirebase();
+    }
+
+    function lockVault() {
+      isUnlocked = false;
+      activeVaultRoot = "";
+      isSystemDialogOpen = false;
+      if (unsubscribeMeta) { unsubscribeMeta(); unsubscribeMeta = null; }
+      allFiles = [];
+      dataCache.clear();
+      closeViewer();
+      filesGrid.innerHTML = "";
+      appShell.style.display = "none";
+      lockScreen.style.display = "flex";
+      pinInput.value = "";
+      pinInput.classList.remove("wrong");
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    let checkSeq = 0;
+    async function tryUnlock(fromSubmit = false) {
+      const entered = pinInput.value.trim();
+      pinInput.classList.remove("wrong");
+      if (!entered) return;
+      const seq = ++checkSeq;
+      const ok = await verifyAccessCode(entered);
+      if (seq !== checkSeq || isUnlocked) return;
+      if (ok) {
+        unlockVault(entered);
+      } else if (fromSubmit || entered.length >= 6) {
+        pinInput.classList.add("wrong");
+        setTimeout(() => {
+          if (!isUnlocked) {
+            pinInput.classList.remove("wrong");
+            if (entered.length >= 6) pinInput.value = "";
+          }
+        }, 380);
+      }
+    }
+
+    pinInput.addEventListener("input", () => tryUnlock(false));
+
+    unlockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      tryUnlock(true);
+    });
+
+    lockBtn.addEventListener("click", () => lockVault());
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && isUnlocked && !isSystemDialogOpen) {
+        lockVault();
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (!isUnlocked || isSystemDialogOpen) return;
+      setTimeout(() => {
+        if (!isUnlocked || isSystemDialogOpen) return;
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === "IFRAME") return;
+        if (!document.hasFocus()) {
+          lockVault();
+        }
+      }, 90);
+    });
+
+    window.addEventListener("focus", () => {
+      if (isSystemDialogOpen) resumeAutoLockAfterDialog(450);
+    });
+
+    window.addEventListener("afterprint", () => {
+      resumeAutoLockAfterDialog(450);
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (isUnlocked) lockVault();
+    });
+
+    // ================= 7. THUMBNAIL GENERATORS =================
+    async function generatePdfThumbnail(dataUrl) {
+      if (!window.pdfjsLib) return "";
+      try {
+        const bytes = dataUrlToUint8Array(dataUrl);
+        const doc = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+        const page = await doc.getPage(1);
+        const vp0 = page.getViewport({ scale: 1 });
+        const targetWidth = 340;
+        const scale = Math.min(1.5, targetWidth / vp0.width);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        return canvas.toDataURL("image/jpeg", 0.72);
+      } catch {
+        return "";
+      }
+    }
+
+    function extractHtmlPreview(dataUrl, fallbackName = "HTML Page") {
+      try {
+        const htmlText = new TextDecoder("utf-8").decode(dataUrlToUint8Array(dataUrl));
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, "text/html");
+        const title = (doc.querySelector("title")?.textContent || doc.querySelector("h1,h2")?.textContent || fallbackName).trim().slice(0, 60);
+        doc.querySelectorAll("script,style,noscript").forEach(el => el.remove());
+        const snippet = (doc.body?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 180);
+        return { htmlTitle: title || fallbackName, htmlSnippet: snippet || "HTML Interactive Document" };
+      } catch {
+        return { htmlTitle: fallbackName, htmlSnippet: "HTML Document" };
+      }
+    }
+
+    async function backfillMissingThumbnails(files) {
+      for (const file of files) {
+        if (!isUnlocked || !activeVaultRoot) return;
+        const needsPdfThumb = file.kind === "pdf" && !file.thumb;
+        const needsHtmlPreview = file.kind === "html" && !file.htmlTitle;
+        if (!needsPdfThumb && !needsHtmlPreview) continue;
+        if (thumbBackfillInProgress.has(file.id)) continue;
+
+        thumbBackfillInProgress.add(file.id);
+        try {
+          const dataUrl = await fetchFileDataUrl(file);
+          if (!isUnlocked || !activeVaultRoot) return;
+          if (needsPdfThumb) {
+            const thumb = await generatePdfThumbnail(dataUrl);
+            if (thumb && isUnlocked && activeVaultRoot) {
+              await update(ref(db, `${activeVaultRoot}/meta/${file.id}`), { thumb });
+            }
+          } else if (needsHtmlPreview) {
+            const preview = extractHtmlPreview(dataUrl, file.name);
+            if (isUnlocked && activeVaultRoot) {
+              await update(ref(db, `${activeVaultRoot}/meta/${file.id}`), preview);
+            }
+          }
+        } catch {
+          // skip silently
+        }
+      }
+    }
+
+    // ================= 8. FIREBASE REALTIME SYNC =================
+    function connectFirebase() {
+      if (!activeVaultRoot) return;
+      setConnectionState("", "Syncing...");
+      alertBanner.style.display = "none";
+      const metaRef = ref(db, `${activeVaultRoot}/meta`);
+
+      if (unsubscribeMeta) unsubscribeMeta();
+      unsubscribeMeta = onValue(
+        metaRef,
+        (snapshot) => {
+          if (!isUnlocked) return;
+          setConnectionState("online", "Live");
+          alertBanner.style.display = "none";
+          const val = snapshot.val() || {};
+          allFiles = Object.values(val);
+          updateStats();
+          renderFiles();
+          backfillMissingThumbnails(allFiles);
+        },
+        (error) => {
+          setConnectionState("error", "Error");
+          showRulesHelp(error.message || "Permission denied");
+          filesGrid.innerHTML = `<div class="empty-state"><h3>Firebase से कनेक्ट नहीं हो सका</h3><p>Firebase Console के Realtime Database Rules चेक करें।</p></div>`;
+        }
+      );
+    }
+
+    function updateStats() {
+      let pdf = 0, img = 0, html = 0, totalBytes = 0;
+      for (const f of allFiles) {
+        if (f.kind === "pdf") pdf++;
+        else if (f.kind === "img") img++;
+        else if (f.kind === "html") html++;
+        totalBytes += Number(f.size || 0);
+      }
+      document.getElementById("statTotal").textContent = allFiles.length;
+      document.getElementById("statPdf").textContent = pdf;
+      document.getElementById("statImg").textContent = img;
+      document.getElementById("statHtml").textContent = html;
+      document.getElementById("statSize").textContent = formatBytes(totalBytes);
+    }
+
+    // ================= 9. UPLOAD LOGIC =================
+    function openFilePicker() {
+      pauseAutoLockForDialog(120000);
+      fileInput.click();
+    }
+
+    triggerUploadBtn.addEventListener("click", openFilePicker);
+    dropZone.addEventListener("click", openFilePicker);
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files?.length) handleUploadQueue(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      resumeAutoLockAfterDialog(500);
+      if (e.target.files?.length) handleUploadQueue(e.target.files);
+      fileInput.value = "";
+    });
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function processImage(dataUrl, maxDim, quality) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function handleUploadQueue(fileList) {
+      if (!activeVaultRoot) return;
+      const files = Array.from(fileList);
+      uploadProgressWrap.style.display = "block";
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const kind = detectKind(file.name, file.type);
+        if (!kind) {
+          showToast(`Unsupported: ${file.name} (PDF, Image, HTML)`);
+          continue;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          showToast(`${file.name} 15 MB से बड़ी है!`);
+          continue;
+        }
+
+        try {
+          uploadProgressLabel.textContent = `Uploading (${i + 1}/${files.length}): ${file.name}`;
+          uploadProgressPct.textContent = "5%";
+          uploadProgressBar.style.width = "5%";
+
+          let dataUrl = await readFileAsDataUrl(file);
+          let thumb = "";
+          let htmlTitle = "";
+          let htmlSnippet = "";
+          let finalSize = file.size;
+
+          if (kind === "img" && !file.type.includes("svg") && !file.type.includes("gif")) {
+            thumb = await processImage(dataUrl, 320, 0.72);
+            if (compressImg.checked && file.size > 350 * 1024) {
+              dataUrl = await processImage(dataUrl, 2000, 0.88);
+              finalSize = Math.round((dataUrl.length * 3) / 4);
+            }
+          } else if (kind === "img") {
+            thumb = dataUrl.length < 180000 ? dataUrl : "";
+          } else if (kind === "pdf") {
+            uploadProgressLabel.textContent = `Thumbnail बन रहा है: ${file.name}`;
+            thumb = await generatePdfThumbnail(dataUrl);
+          } else if (kind === "html") {
+            const p = extractHtmlPreview(dataUrl, file.name);
+            htmlTitle = p.htmlTitle;
+            htmlSnippet = p.htmlSnippet;
+          }
+
+          uploadProgressLabel.textContent = `Uploading (${i + 1}/${files.length}): ${file.name}`;
+          const fileId = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+          const totalChunks = Math.ceil(dataUrl.length / CHUNK_SIZE);
+
+          for (let c = 0; c < totalChunks; c++) {
+            const slice = dataUrl.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE);
+            await set(ref(db, `${activeVaultRoot}/chunks/${fileId}/${c}`), slice);
+            const pct = Math.round(((c + 1) / (totalChunks + 1)) * 100);
+            uploadProgressPct.textContent = pct + "%";
+            uploadProgressBar.style.width = pct + "%";
+          }
+
+          const metaObj = {
+            id: fileId,
+            name: file.name,
+            kind,
+            mime: file.type || (kind === "pdf" ? "application/pdf" : kind === "html" ? "text/html" : "image/jpeg"),
+            size: finalSize,
+            tag: uploadTag.value || "General",
+            createdAt: Date.now(),
+            chunksCount: totalChunks,
+            thumb,
+            htmlTitle,
+            htmlSnippet
+          };
+
+          await set(ref(db, `${activeVaultRoot}/meta/${fileId}`), metaObj);
+          dataCache.set(fileId, dataUrl);
+
+          uploadProgressPct.textContent = "100%";
+          uploadProgressBar.style.width = "100%";
+          showToast(`अपलोड हो गई: ${file.name}`);
+        } catch (err) {
+          console.error(err);
+          showRulesHelp(err.message || "Upload failed");
+          showToast("Upload विफल रहा");
+        }
+      }
+
+      setTimeout(() => {
+        uploadProgressWrap.style.display = "none";
+        uploadProgressBar.style.width = "0%";
+      }, 600);
+    }
+
+    // ================= 10. RENDER FILE GRID (NAME TOP -> THUMBNAIL -> 4 ICONS 1 ROW) =================
+    document.getElementById("typeFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-pill");
+      if (!btn) return;
+      document.querySelectorAll(".tab-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderFiles();
+    });
+
+    searchInput.addEventListener("input", renderFiles);
+    sortSelect.addEventListener("change", renderFiles);
+
+    viewModeBtn.addEventListener("click", () => {
+      isListView = !isListView;
+      filesGrid.classList.toggle("list-view", isListView);
+      viewModeBtn.innerHTML = isListView
+        ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg> List`
+        : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> Grid`;
+    });
+
+    function getThumbHtml(file) {
+      if ((file.kind === "img" || file.kind === "pdf") && file.thumb) {
+        return `<img src="${file.thumb}" alt="${escapeHtml(file.name)}" loading="lazy" />`;
+      }
+      if (file.kind === "html" && (file.htmlTitle || file.htmlSnippet)) {
+        return `
+          <div class="html-mini-preview">
+            <div class="html-mini-title">${escapeHtml(file.htmlTitle || file.name)}</div>
+            <div class="html-mini-snippet">${escapeHtml(file.htmlSnippet || "")}</div>
+          </div>`;
+      }
+      if (file.kind === "pdf") {
+        return `
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--pdf)" stroke-width="1.7">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          <span class="thumb-loading-tag">Preview...</span>`;
+      }
+      if (file.kind === "html") {
+        return `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--html)" stroke-width="1.7">
+          <polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>
+        </svg>`;
+      }
+      return `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--img)" stroke-width="1.7">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>
+      </svg>`;
+    }
+
+    function renderFiles() {
+      const q = searchInput.value.trim().toLowerCase();
+      let list = allFiles.filter(f => {
+        if (currentFilter !== "all" && f.kind !== currentFilter) return false;
+        if (q) {
+          const hay = `${f.name} ${f.tag || ""} ${f.kind} ${f.htmlTitle || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const sortBy = sortSelect.value;
+      list.sort((a, b) => {
+        if (sortBy === "newest") return (b.createdAt || 0) - (a.createdAt || 0);
+        if (sortBy === "oldest") return (a.createdAt || 0) - (b.createdAt || 0);
+        if (sortBy === "name") return (a.name || "").localeCompare(b.name || "");
+        if (sortBy === "size") return (b.size || 0) - (a.size || 0);
+        return 0;
+      });
+
+      if (!list.length) {
+        filesGrid.innerHTML = `
+          <div class="empty-state">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.5">
+              <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+              <polyline points="13 2 13 9 20 9"></polyline>
+            </svg>
+            <h3>कोई फाइल नहीं मिली</h3>
+            <p>ऊपर "Upload" बटन से PDF, Image या HTML फाइल अपलोड करें।</p>
+          </div>`;
+        return;
+      }
+
+      filesGrid.innerHTML = list.map(file => {
+        // First icon: Print for PDF/Image, Open for HTML (NO Print for HTML!)
+        const firstBtn = file.kind !== "html"
+          ? `<button class="btn btn-primary act-btn" data-action="print" title="Print">
+               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                 <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                 <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                 <rect x="6" y="14" width="12" height="8"></rect>
+               </svg>
+               <span class="act-label">Print</span>
+             </button>`
+          : `<button class="btn btn-primary act-btn" data-action="view" title="Open">
+               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                 <circle cx="12" cy="12" r="3"></circle>
+               </svg>
+               <span class="act-label">Open</span>
+             </button>`;
+
+        return `
+          <article class="file-card" data-id="${file.id}">
+            <!-- 1. TOP: File Name + Size/Date -->
+            <div class="card-info">
+              <div class="file-title" data-action="view" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
+              <div class="file-meta">
+                <span>${formatBytes(file.size)}</span>
+                <span>${formatDate(file.createdAt)}</span>
+              </div>
+            </div>
+
+            <!-- 2. MIDDLE: Thumbnail (Tap to Open) -->
+            <div class="card-thumb" data-action="view" title="खोलने के लिए टैप करें">
+              ${getThumbHtml(file)}
+              <span class="type-badge ${file.kind}">${file.kind.toUpperCase()}</span>
+              ${file.tag ? `<span class="tag-badge">${escapeHtml(file.tag)}</span>` : ""}
+            </div>
+
+            <!-- 3. BOTTOM: All 4 Icons in 1 Single Row -->
+            <div class="card-actions">
+              ${firstBtn}
+              <button class="btn btn-success act-btn" data-action="download" title="Download">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span class="act-label">Save</span>
+              </button>
+              <button class="btn act-btn" data-action="rename" title="Rename / Edit">
+                <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span class="act-label">Edit</span>
+              </button>
+              <button class="btn btn-danger act-btn" data-action="delete" title="Delete">
+                <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path><path d="M14 11v6"></path>
+                </svg>
+                <span class="act-label">Del</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    filesGrid.addEventListener("click", async (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const card = target.closest(".file-card");
+      const fileId = card?.dataset.id;
+      const file = allFiles.find(f => f.id === fileId);
+      if (!file) return;
+
+      const action = target.dataset.action;
+      if (action === "view") openViewer(file);
+      else if (action === "print" && file.kind !== "html") quickPrintFile(file);
+      else if (action === "download") downloadFile(file);
+      else if (action === "rename") renameFile(file);
+      else if (action === "delete") deleteFile(file);
+    });
+
+    async function downloadFile(file, existingDataUrl = null) {
+      try {
+        pauseAutoLockForDialog(5000);
+        showToast(`डाउनलोड हो रही है: ${file.name}`);
+        const dataUrl = existingDataUrl || await fetchFileDataUrl(file);
+        const blobUrl = dataUrlToBlobUrl(dataUrl, file.mime);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = file.name || "file";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+        resumeAutoLockAfterDialog(600);
+      } catch {
+        resumeAutoLockAfterDialog(200);
+        showToast("डाउनलोड नहीं हो सका");
+      }
+    }
+
+    async function renameFile(file) {
+      if (!activeVaultRoot) return;
+      pauseAutoLockForDialog(30000);
+      const newName = prompt("नया फाइल नाम लिखें:", file.name);
+      resumeAutoLockAfterDialog(300);
+      if (!newName || !newName.trim() || newName.trim() === file.name) return;
+      try {
+        await update(ref(db, `${activeVaultRoot}/meta/${file.id}`), { name: newName.trim() });
+        showToast("फाइल का नाम बदल गया!");
+      } catch {
+        showToast("Rename नहीं हो सका");
+      }
+    }
+
+    async function deleteFile(file) {
+      if (!activeVaultRoot) return;
+      pauseAutoLockForDialog(30000);
+      const ok = confirm(`क्या आप "${file.name}" को हमेशा के लिए डिलीट करना चाहते हैं?`);
+      resumeAutoLockAfterDialog(300);
+      if (!ok) return;
+      try {
+        await remove(ref(db, `${activeVaultRoot}/meta/${file.id}`));
+        await remove(ref(db, `${activeVaultRoot}/chunks/${file.id}`));
+        dataCache.delete(file.id);
+        showToast("फाइल डिलीट हो गई!");
+      } catch {
+        showToast("Delete नहीं हो सका");
+      }
+    }
+
+    // ================= 11. FETCH CHUNKED FILE DATA =================
+    async function fetchFileDataUrl(file) {
+      if (dataCache.has(file.id)) return dataCache.get(file.id);
+      if (!activeVaultRoot) throw new Error("Vault locked");
+      const snap = await get(ref(db, `${activeVaultRoot}/chunks/${file.id}`));
+      const val = snap.val();
+      if (!val) throw new Error("File data not found in database.");
+      const chunks = Array.isArray(val) ? val : Object.keys(val).sort((a, b) => a - b).map(k => val[k]);
+      const dataUrl = chunks.join("");
+      dataCache.set(file.id, dataUrl);
+      return dataUrl;
+    }
+
+    // ================= 12. IN-BROWSER VIEWER MODAL =================
+    function closeViewer() {
+      viewerModal.style.display = "none";
+      viewerBody.innerHTML = "";
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+      activeFile = null;
+      activeDataUrl = null;
+      pdfDoc = null;
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && viewerModal.style.display === "flex") closeViewer();
+    });
+
+    async function openViewer(file) {
+      activeFile = file;
+      imgZoom = 1;
+      imgRotate = 0;
+      pdfDoc = null;
+      pdfMode = IS_MOBILE ? "canvas" : "native";
+
+      viewerModal.style.display = "flex";
+      viewerTitle.textContent = file.name;
+      viewerTypeBadge.textContent = file.kind.toUpperCase();
+      viewerTypeBadge.className = `type-badge ${file.kind}`;
+      viewerExtraInfo.textContent = formatBytes(file.size);
+      viewerBody.className = "viewer-body";
+      viewerBody.innerHTML = `<div class="viewer-loader"><div class="spinner"></div><div>फाइल लोड हो रही है...</div></div>`;
+      viewerControls.innerHTML = `<button class="btn btn-sm btn-danger" id="vCloseBtn">✕</button>`;
+      document.getElementById("vCloseBtn").onclick = closeViewer;
+
+      try {
+        activeDataUrl = await fetchFileDataUrl(file);
+        if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = dataUrlToBlobUrl(activeDataUrl, file.mime);
+
+        if (file.kind === "img") renderImageViewer();
+        else if (file.kind === "html") renderHtmlViewer();
+        else if (file.kind === "pdf") await renderPdfViewer();
+      } catch (err) {
+        viewerBody.innerHTML = `<div class="viewer-loader">❌ फाइल लोड नहीं हो सकी: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderImageViewer() {
+      viewerControls.innerHTML = `
+        <button class="btn btn-sm" id="imgZoomOut">−</button>
+        <button class="btn btn-sm" id="imgZoomReset">100%</button>
+        <button class="btn btn-sm" id="imgZoomIn">+</button>
+        <button class="btn btn-sm" id="imgRotateBtn">↻</button>
+        <button class="btn btn-sm btn-success" id="vDownloadBtn">⬇</button>
+        <button class="btn btn-sm btn-primary" id="vPrintBtn">🖨️ Print</button>
+        <button class="btn btn-sm btn-danger" id="vCloseBtn">✕</button>
+      `;
+
+      viewerBody.innerHTML = `
+        <div class="viewer-image-stage">
+          <img id="stageImg" src="${activeDataUrl}" alt="${escapeHtml(activeFile.name)}" />
+        </div>
+      `;
+
+      const imgEl = document.getElementById("stageImg");
+      const applyTransform = () => {
+        imgEl.style.transform = `scale(${imgZoom}) rotate(${imgRotate}deg)`;
+        document.getElementById("imgZoomReset").textContent = Math.round(imgZoom * 100) + "%";
+      };
+
+      document.getElementById("imgZoomIn").onclick = () => { imgZoom = Math.min(4, imgZoom + 0.25); applyTransform(); };
+      document.getElementById("imgZoomOut").onclick = () => { imgZoom = Math.max(0.25, imgZoom - 0.25); applyTransform(); };
+      document.getElementById("imgZoomReset").onclick = () => { imgZoom = 1; imgRotate = 0; applyTransform(); };
+      document.getElementById("imgRotateBtn").onclick = () => { imgRotate = (imgRotate + 90) % 360; applyTransform(); };
+      document.getElementById("vDownloadBtn").onclick = () => downloadFile(activeFile, activeDataUrl);
+      document.getElementById("vPrintBtn").onclick = () => printOriginalImage(activeDataUrl, activeFile.name);
+      document.getElementById("vCloseBtn").onclick = closeViewer;
+    }
+
+    function renderHtmlViewer() {
+      viewerBody.classList.add("html-mode");
+      viewerControls.innerHTML = `
+        <button class="btn btn-sm" id="vNewTabBtn">↗ Full</button>
+        <button class="btn btn-sm btn-success" id="vDownloadBtn">⬇ Download</button>
+        <button class="btn btn-sm btn-danger" id="vCloseBtn">✕</button>
+      `;
+
+      const htmlText = new TextDecoder("utf-8").decode(dataUrlToUint8Array(activeDataUrl));
+      viewerBody.innerHTML = `<iframe id="htmlStageFrame" class="viewer-iframe" sandbox="allow-scripts allow-same-origin allow-modals allow-forms allow-popups"></iframe>`;
+      const frame = document.getElementById("htmlStageFrame");
+      frame.srcdoc = htmlText;
+
+      document.getElementById("vNewTabBtn").onclick = () => window.open(activeBlobUrl, "_blank");
+      document.getElementById("vDownloadBtn").onclick = () => downloadFile(activeFile, activeDataUrl);
+      document.getElementById("vCloseBtn").onclick = closeViewer;
+    }
+
+    async function renderPdfViewer() {
+      const updatePdfControls = () => {
+        viewerControls.innerHTML = `
+          ${pdfMode === "canvas" ? `
+            <button class="btn btn-sm" id="pdfZoomOut">−</button>
+            <button class="btn btn-sm" id="pdfZoomLbl">${Math.round(pdfScale * 100)}%</button>
+            <button class="btn btn-sm" id="pdfZoomIn">+</button>
+          ` : ""}
+          <button class="btn btn-sm" id="pdfModeBtn">${pdfMode === "native" ? "Canvas" : "Native"}</button>
+          <button class="btn btn-sm btn-success" id="vDownloadBtn">⬇</button>
+          <button class="btn btn-sm btn-primary" id="vPrintBtn">🖨️ Print</button>
+          <button class="btn btn-sm btn-danger" id="vCloseBtn">✕</button>
+        `;
+
+        document.getElementById("vCloseBtn").onclick = closeViewer;
+        document.getElementById("vDownloadBtn").onclick = () => downloadFile(activeFile, activeDataUrl);
+        document.getElementById("vPrintBtn").onclick = () => printOriginalPdf(activeDataUrl, activeBlobUrl);
+
+        document.getElementById("pdfModeBtn").onclick = async () => {
+          pdfMode = pdfMode === "native" ? "canvas" : "native";
+          await renderPdfContent();
+        };
+
+        if (pdfMode === "canvas") {
+          document.getElementById("pdfZoomIn").onclick = async () => {
+            pdfScale = Math.min(2.6, pdfScale + 0.25);
+            document.getElementById("pdfZoomLbl").textContent = Math.round(pdfScale * 100) + "%";
+            await renderPdfPages();
+          };
+          document.getElementById("pdfZoomOut").onclick = async () => {
+            pdfScale = Math.max(0.6, pdfScale - 0.25);
+            document.getElementById("pdfZoomLbl").textContent = Math.round(pdfScale * 100) + "%";
+            await renderPdfPages();
+          };
+        }
+      };
+
+      const renderPdfContent = async () => {
+        updatePdfControls();
+        if (pdfMode === "native") {
+          viewerBody.className = "viewer-body native-pdf-mode";
+          viewerBody.innerHTML = `<iframe id="nativePdfFrame" class="viewer-iframe" src="${activeBlobUrl}#toolbar=1&navpanes=0"></iframe>`;
+        } else {
+          viewerBody.className = "viewer-body";
+          if (!pdfDoc && window.pdfjsLib) {
+            viewerBody.innerHTML = `<div class="viewer-loader"><div class="spinner"></div><div>PDF पेज़ रेंडर हो रहे हैं...</div></div>`;
+            const bytes = dataUrlToUint8Array(activeDataUrl);
+            pdfDoc = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+            viewerExtraInfo.textContent = `${pdfDoc.numPages} Pages • ${formatBytes(activeFile.size)}`;
+          }
+          await renderPdfPages();
+        }
+      };
+
+      await renderPdfContent();
+    }
+
+    async function renderPdfPages() {
+      if (!pdfDoc) return;
+      viewerBody.innerHTML = `<div class="pdf-canvas-stack" id="pdfStack"></div>`;
+      const stack = document.getElementById("pdfStack");
+
+      for (let num = 1; num <= pdfDoc.numPages; num++) {
+        const page = await pdfDoc.getPage(num);
+        const viewport = page.getViewport({ scale: pdfScale });
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        stack.appendChild(canvas);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      }
+    }
+
+    // ================= 13. ORIGINAL QUALITY PRINT (PDF & IMAGE ONLY) =================
+    async function printOriginalPdf(dataUrl, existingBlobUrl = null) {
+      pauseAutoLockForDialog(120000);
+      try {
+        if (!IS_MOBILE) {
+          showToast("ऑरिजिनल PDF प्रिंट डायलॉग खुल रहा है...");
+          let blobUrl = existingBlobUrl;
+          if (!blobUrl) {
+            if (lastPrintBlobUrl) URL.revokeObjectURL(lastPrintBlobUrl);
+            blobUrl = dataUrlToBlobUrl(dataUrl, "application/pdf");
+            lastPrintBlobUrl = blobUrl;
+          }
+          nativePrintFrame.onload = () => {
+            setTimeout(() => {
+              try {
+                nativePrintFrame.contentWindow.focus();
+                nativePrintFrame.contentWindow.print();
+              } catch {
+                window.open(blobUrl, "_blank");
+              }
+            }, 300);
+          };
+          nativePrintFrame.src = blobUrl;
+          return;
+        }
+
+        showToast("हाई-क्वालिटी प्रिंट तैयार हो रहा है...");
+        if (window.pdfjsLib) {
+          const bytes = dataUrlToUint8Array(dataUrl);
+          const doc = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+          printSheet.innerHTML = "";
+          for (let num = 1; num <= doc.numPages; num++) {
+            const page = await doc.getPage(num);
+            const viewport = page.getViewport({ scale: 2.5 });
+            const canvas = document.createElement("canvas");
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+            const wrap = document.createElement("div");
+            wrap.className = "print-page";
+            const img = document.createElement("img");
+            img.src = canvas.toDataURL("image/png");
+            wrap.appendChild(img);
+            printSheet.appendChild(wrap);
+          }
+          setTimeout(() => window.print(), 250);
+        } else {
+          const blobUrl = existingBlobUrl || dataUrlToBlobUrl(dataUrl, "application/pdf");
+          window.open(blobUrl, "_blank");
+        }
+      } catch {
+        resumeAutoLockAfterDialog(300);
+        showToast("PDF प्रिंट करने में समस्या आई");
+      }
+    }
+
+    function printOriginalImage(dataUrl, title = "Image") {
+      pauseAutoLockForDialog(120000);
+      if (!IS_MOBILE) {
+        const doc = nativePrintFrame.contentWindow.document;
+        doc.open();
+        doc.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>${escapeHtml(title)}</title>
+  <style>
+    @page { margin: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    img {
+      max-width: 100%;
+      max-height: 100vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <img id="pImg" src="${dataUrl}" />
+</body>
+</html>`);
+        doc.close();
+        const img = doc.getElementById("pImg");
+        const trigger = () => {
+          setTimeout(() => {
+            nativePrintFrame.contentWindow.focus();
+            nativePrintFrame.contentWindow.print();
+          }, 150);
+        };
+        if (img.complete) trigger();
+        else img.onload = trigger;
+      } else {
+        printSheet.innerHTML = `<div class="print-page"><img src="${dataUrl}" /></div>`;
+        const img = printSheet.querySelector("img");
+        if (img.complete) setTimeout(() => window.print(), 150);
+        else img.onload = () => setTimeout(() => window.print(), 150);
+      }
+    }
+
+    async function quickPrintFile(file) {
+      if (file.kind === "html") return;
+      showToast(`प्रिंट के लिए "${file.name}" लोड हो रही है...`);
+      try {
+        const dataUrl = await fetchFileDataUrl(file);
+        if (file.kind === "img") {
+          printOriginalImage(dataUrl, file.name);
+        } else if (file.kind === "pdf") {
+          await printOriginalPdf(dataUrl);
+        }
+      } catch {
+        showToast("फाइल प्रिंट के लिए लोड नहीं हो सकी");
+      }
+    }
+  </script>
+</body>
+</html>

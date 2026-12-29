@@ -43,6 +43,8 @@
       --img-soft: #f0f9ff;
       --html: #7c3aed;
       --html-soft: #f5f3ff;
+      --folder: #f59e0b;
+      --folder-soft: #fffbeb;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
@@ -73,6 +75,8 @@
       --img-soft: rgba(2, 132, 199, 0.16);
       --html: #a78bfa;
       --html-soft: rgba(124, 58, 237, 0.16);
+      --folder: #fbbf24;
+      --folder-soft: rgba(245, 158, 11, 0.16);
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
       --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -91,7 +95,7 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* ================= LOCK SCREEN ================= */
+    /* ================= ULTRA-MINIMAL LOCK SCREEN ================= */
     #lockScreen {
       position: fixed;
       inset: 0;
@@ -119,28 +123,16 @@
       animation: fadeScale 0.2s ease;
     }
 
-    .pin-input.wrong {
-      border-color: var(--danger);
-      box-shadow: 0 0 0 3px var(--danger-soft);
-      animation: shake 0.28s ease;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
     @keyframes fadeScale {
       from { opacity: 0; transform: scale(0.96); }
       to { opacity: 1; transform: scale(1); }
     }
 
     .lock-icon {
-      width: 46px;
-      height: 46px;
-      margin: 0 auto 10px;
-      border-radius: 14px;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      border-radius: 15px;
       background: linear-gradient(135deg, #2563eb, #7c3aed);
       color: #fff;
       display: flex;
@@ -149,39 +141,13 @@
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
     }
 
-    .lock-card h1 {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 4px;
-    }
-
-    .lock-card p {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .lock-notice {
-      display: none;
-      margin-bottom: 10px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: var(--warn-soft);
-      border: 1px solid rgba(217, 119, 6, 0.35);
-      color: var(--warn);
-      font-size: 11px;
-      font-weight: 600;
-    }
-
     .pin-input-wrap {
       position: relative;
-      margin-bottom: 10px;
     }
 
     .pin-input {
       width: 100%;
-      height: 42px;
+      height: 44px;
       border-radius: var(--radius-pill);
       border: 1.5px solid var(--border-strong);
       background: var(--surface-2);
@@ -200,6 +166,18 @@
       box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
+    .pin-input.wrong {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-soft);
+      animation: shake 0.28s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
     .pin-toggle {
       position: absolute;
       right: 12px;
@@ -212,61 +190,6 @@
       padding: 4px;
       display: flex;
       align-items: center;
-    }
-
-    .lock-security-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .lock-error {
-      min-height: 16px;
-      font-size: 11.5px;
-      color: var(--danger);
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .btn-primary-full {
-      width: 100%;
-      height: 40px;
-      border: none;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-      transition: transform 0.12s, filter 0.15s;
-    }
-
-    .btn-primary-full:hover { filter: brightness(1.06); }
-    .btn-primary-full:active { transform: scale(0.98); }
-
-    .btn-install-lock {
-      margin-top: 10px;
-      width: 100%;
-      height: 34px;
-      border-radius: var(--radius-pill);
-      border: 1px dashed var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
 
     /* ================= FULL WIDTH ULTRA COMPACT DASHBOARD ================= */
@@ -406,8 +329,8 @@
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-    .btn-primary-soft { background: var(--primary-soft); color: var(--primary); border-color: rgba(37, 99, 235, 0.3); }
-    .btn-primary-soft:hover { background: var(--primary); color: #fff; }
+    .btn-folder { background: var(--folder-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .btn-folder:hover { background: var(--folder); color: #fff; }
     .btn-success { background: var(--success-soft); color: var(--success); border-color: rgba(22, 163, 74, 0.3); }
     .btn-success:hover { background: var(--success); color: #fff; }
     .btn-danger { color: var(--danger); border-color: rgba(220, 38, 38, 0.25); background: var(--danger-soft); }
@@ -444,7 +367,7 @@
 
     .control-row {
       display: grid;
-      grid-template-columns: 1.8fr auto auto auto auto;
+      grid-template-columns: 1.6fr auto auto auto auto;
       gap: 6px;
       align-items: center;
     }
@@ -514,6 +437,69 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    /* ================= COMPACT FOLDER BAR ================= */
+    .folder-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .folder-scroll {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      padding: 1px 0;
+    }
+    .folder-scroll::-webkit-scrollbar { display: none; }
+
+    .folder-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .folder-chip:hover { border-color: var(--primary); }
+    .folder-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .folder-count {
+      font-size: 10px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.1);
+    }
+
+    .folder-chip.active .folder-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .folder-manage-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .filter-row {
@@ -641,7 +627,6 @@
       border-color: var(--primary);
     }
 
-    /* Top File Header (Name + Meta) */
     .card-info {
       display: flex;
       flex-direction: column;
@@ -668,7 +653,6 @@
       gap: 4px;
     }
 
-    /* Middle Thumbnail (Tap to Open) */
     .card-thumb {
       width: 100%;
       height: 118px;
@@ -764,14 +748,14 @@
       font-weight: 600;
       background: rgba(15, 23, 42, 0.72);
       color: #fff;
-      max-width: 78px;
+      max-width: 82px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       z-index: 2;
     }
 
-    /* Bottom Single-Row 4-Icon Action Bar (Desktop & Mobile unified ultra-clean!) */
+    /* Bottom Single-Row 4-Icon Action Bar */
     .card-actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -814,10 +798,7 @@
       order: 1;
     }
 
-    .files-grid.list-view .card-info {
-      flex: 1;
-      order: 2;
-    }
+    .files-grid.list-view .card-info { flex: 1; order: 2; }
 
     .files-grid.list-view .card-thumb .type-badge,
     .files-grid.list-view .card-thumb .tag-badge,
@@ -852,6 +833,57 @@
     }
 
     .empty-state h3 { font-size: 14.5px; color: var(--text); margin: 8px 0 4px; }
+
+    /* ================= COMPACT MODAL (EDIT FILE / NEW FOLDER) ================= */
+    .mini-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .mini-modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeScale 0.18s ease;
+    }
+
+    .mini-modal-card h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .mini-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mini-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 4px;
+    }
 
     /* ================= FULL BROWSER VIEWER MODAL ================= */
     #viewerModal {
@@ -1014,7 +1046,6 @@
 
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Hidden reusable native print iframe */
     #nativePrintFrame {
       position: fixed;
       width: 0;
@@ -1024,7 +1055,6 @@
       pointer-events: none;
     }
 
-    /* Mobile Fallback Print Sheet (Zero Margin, Exact Fit) */
     #printSheet { display: none; }
 
     @page { margin: 0; }
@@ -1108,7 +1138,7 @@
 
       .control-row {
         display: grid;
-        grid-template-columns: 1.15fr 1fr auto;
+        grid-template-columns: 1.05fr 1fr auto;
         gap: 4px;
       }
 
@@ -1120,8 +1150,16 @@
       }
 
       #triggerUploadBtn { order: 1; }
-      #uploadTag { order: 2; min-width: 0; }
+      #uploadFolder { order: 2; min-width: 0; }
       #viewModeBtn { order: 3; padding: 0 8px; }
+
+      .folder-chip {
+        height: 27px;
+        padding: 0 9px;
+        font-size: 10.5px;
+      }
+      .folder-manage-btns .btn-sm { height: 27px; font-size: 10.5px; padding: 0 8px; }
+      .folder-manage-btns .btn-sm.btn-icon { width: 27px; padding: 0; }
 
       .filter-row {
         flex-direction: column;
@@ -1140,7 +1178,7 @@
         height: 30px;
         font-size: 11px;
       }
-      #sortSelect { width: 96px; padding: 0 7px; flex-shrink: 0; }
+      #sortSelect { width: 106px; padding: 0 7px; flex-shrink: 0; }
 
       .filter-pills {
         width: 100%;
@@ -1172,9 +1210,8 @@
 
       .card-thumb { height: 84px; border-radius: 8px; }
       .type-badge { font-size: 8px; padding: 1px 5px; top: 4px; left: 4px; }
-      .tag-badge { font-size: 8px; padding: 1px 5px; top: 4px; right: 4px; max-width: 60px; }
+      .tag-badge { font-size: 8px; padding: 1px 5px; top: 4px; right: 4px; max-width: 64px; }
 
-      /* Single compact row of 4 icon buttons */
       .card-actions {
         grid-template-columns: repeat(4, 1fr);
         gap: 4px;
@@ -1185,13 +1222,11 @@
       }
       .act-label { display: none; }
 
-      /* Mobile List View */
       .files-grid.list-view .file-card { padding: 5px 7px; gap: 7px; }
       .files-grid.list-view .card-thumb { width: 40px; height: 36px; }
       .files-grid.list-view .card-actions .act-btn { width: 26px; height: 26px; }
       .files-grid.list-view .file-meta span:last-child { display: none; }
 
-      /* Fullscreen compact viewer on mobile */
       #viewerModal { padding: 0; }
       .viewer-shell { border-radius: 0; border: none; }
       .viewer-bar { padding: 5px 7px; min-height: 42px; }
@@ -1207,10 +1242,10 @@
 </head>
 <body>
 
-  <!-- ================= LOCK SCREEN (ULTRA MINIMAL: ICON + CODE BOX ONLY) ================= -->
+  <!-- ================= ULTRA-MINIMAL LOCK SCREEN (ICON + CODE BOX ONLY) ================= -->
   <div id="lockScreen">
     <div class="lock-card">
-      <div class="lock-icon" style="margin-bottom: 16px;">
+      <div class="lock-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -1218,7 +1253,7 @@
       </div>
 
       <form id="unlockForm" autocomplete="off">
-        <div class="pin-input-wrap" style="margin-bottom: 0;">
+        <div class="pin-input-wrap">
           <input
             type="password"
             id="pinInput"
@@ -1292,6 +1327,7 @@
     <div id="alertBanner"></div>
 
     <section class="control-panel">
+      <!-- Upload Row -->
       <div class="control-row">
         <div class="dropzone-compact" id="dropZone">
           <div class="dropzone-left">
@@ -1306,13 +1342,8 @@
           <input type="file" id="fileInput" multiple accept=".pdf,application/pdf,image/*,.html,.htm,text/html" hidden />
         </div>
 
-        <select id="uploadTag" class="select-capsule" title="Category Tag">
-          <option value="General">General</option>
-          <option value="Documents">Documents</option>
-          <option value="Notes">Notes</option>
-          <option value="Forms">Forms</option>
-          <option value="Images">Images</option>
-          <option value="Web/HTML">Web/HTML</option>
+        <select id="uploadFolder" class="select-capsule" title="Upload Folder">
+          <option value="root">📁 General</option>
         </select>
 
         <label class="checkbox-pill" title="ऑरिजिनल क्वालिटी प्रिंट के लिए इसे अनचेक ही रखें">
@@ -1337,6 +1368,25 @@
         </button>
       </div>
 
+      <!-- Folder Bar -->
+      <div class="folder-bar">
+        <div class="folder-scroll" id="folderList"></div>
+        <div class="folder-manage-btns">
+          <button class="btn btn-sm btn-folder" id="newFolderBtn" title="नया फोल्डर बनाएं">+ Folder</button>
+          <button class="btn btn-sm btn-icon" id="renameFolderBtn" title="फोल्डर का नाम बदलें" style="display:none;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+          <button class="btn btn-sm btn-icon btn-danger" id="deleteFolderBtn" title="फोल्डर डिलीट करें" style="display:none;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
       <div id="uploadProgressWrap">
         <div class="progress-top">
           <span id="uploadProgressLabel">Uploading...</span>
@@ -1347,20 +1397,23 @@
         </div>
       </div>
 
+      <!-- Search + Sort (Alphabetical A-Z / Z-A + Date + Size) + Type Filter -->
       <div class="filter-row">
         <div class="search-sort-wrap">
           <div class="search-box">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="searchInput" class="input-capsule" placeholder="फाइल या टैग खोजें..." />
+            <input type="text" id="searchInput" class="input-capsule" placeholder="फाइल या फोल्डर खोजें..." />
           </div>
 
-          <select id="sortSelect" class="select-capsule">
+          <select id="sortSelect" class="select-capsule" title="Sort Order">
             <option value="newest">Newest</option>
             <option value="oldest">Oldest</option>
-            <option value="name">A-Z</option>
-            <option value="size">Size</option>
+            <option value="az">A → Z (Asc)</option>
+            <option value="za">Z → A (Desc)</option>
+            <option value="sizeDesc">Size ↓</option>
+            <option value="sizeAsc">Size ↑</option>
           </select>
         </div>
 
@@ -1379,6 +1432,40 @@
         <h3>Firebase से फाइलें लोड हो रही हैं...</h3>
       </div>
     </main>
+  </div>
+
+  <!-- ================= EDIT FILE MODAL (RENAME + MOVE FOLDER) ================= -->
+  <div id="editFileModal" class="mini-modal-backdrop">
+    <div class="mini-modal-card">
+      <h3>फाइल एडिट / फोल्डर बदलें</h3>
+      <div class="mini-field">
+        <label for="editFileNameInput">फाइल का नाम</label>
+        <input type="text" id="editFileNameInput" class="input-capsule" />
+      </div>
+      <div class="mini-field">
+        <label for="editFileFolderSelect">फोल्डर चुनें</label>
+        <select id="editFileFolderSelect" class="select-capsule"></select>
+      </div>
+      <div class="mini-modal-actions">
+        <button type="button" class="btn btn-sm" id="cancelEditFileBtn">Cancel</button>
+        <button type="button" class="btn btn-sm btn-primary" id="saveEditFileBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOLDER MODAL (CREATE / RENAME FOLDER) ================= -->
+  <div id="folderModal" class="mini-modal-backdrop">
+    <div class="mini-modal-card">
+      <h3 id="folderModalTitle">नया फोल्डर बनाएं</h3>
+      <div class="mini-field">
+        <label for="folderNameInput">फोल्डर का नाम</label>
+        <input type="text" id="folderNameInput" class="input-capsule" placeholder="जैसे: Notes, Office, Personal..." />
+      </div>
+      <div class="mini-modal-actions">
+        <button type="button" class="btn btn-sm" id="cancelFolderBtn">Cancel</button>
+        <button type="button" class="btn btn-sm btn-primary" id="saveFolderBtn">Save</button>
+      </div>
+    </div>
   </div>
 
   <!-- ================= IN-BROWSER VIEWER MODAL ================= -->
@@ -1403,13 +1490,8 @@
     </div>
   </div>
 
-  <!-- Reusable Hidden Native Print Iframe -->
   <iframe id="nativePrintFrame"></iframe>
-
-  <!-- Mobile High-DPI Fallback Print Sheet -->
   <div id="printSheet"></div>
-
-  <!-- Toast -->
   <div id="toast"></div>
 
   <script type="module">
@@ -1442,7 +1524,6 @@
       appId: "1:413623000932:web:df67b891c0d755098ee471"
     };
 
-    // One-way cryptographic digest only — plaintext passcode is never stored in source code
     const AUTH_SALT = "cv_s9#kL2!mP8xQ";
     const AUTH_DIGEST = "237b2af72440ecfeb81e938d6e71daa0134362122ba2d64cac34b9aa77024ae6";
     const FALLBACK_SALT = "fb_7@zR4$";
@@ -1460,18 +1541,25 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // ================= 3. APP STATE & RUNTIME VAULT PATH =================
+    // ================= 3. APP STATE =================
     let isUnlocked = false;
     let activeVaultRoot = "";
     let isSystemDialogOpen = false;
     let dialogResetTimer = null;
 
     let allFiles = [];
+    let allFolders = []; // [{ id, name, createdAt }]
+    let currentFolder = "all"; // "all" | "root" | folderId
     let currentFilter = "all";
     let isListView = false;
     let unsubscribeMeta = null;
+    let unsubscribeFolders = null;
     const dataCache = new Map();
     const thumbBackfillInProgress = new Set();
+
+    // Edit/Folder modal state
+    let editingFileObj = null;
+    let folderModalMode = "create"; // "create" | "rename"
 
     // Viewer & Print state
     let activeFile = null;
@@ -1498,18 +1586,35 @@
     const dropZone = document.getElementById("dropZone");
     const fileInput = document.getElementById("fileInput");
     const triggerUploadBtn = document.getElementById("triggerUploadBtn");
-    const uploadTag = document.getElementById("uploadTag");
+    const uploadFolder = document.getElementById("uploadFolder");
     const compressImg = document.getElementById("compressImg");
     const uploadProgressWrap = document.getElementById("uploadProgressWrap");
     const uploadProgressLabel = document.getElementById("uploadProgressLabel");
     const uploadProgressPct = document.getElementById("uploadProgressPct");
     const uploadProgressBar = document.getElementById("uploadProgressBar");
 
+    const folderList = document.getElementById("folderList");
+    const newFolderBtn = document.getElementById("newFolderBtn");
+    const renameFolderBtn = document.getElementById("renameFolderBtn");
+    const deleteFolderBtn = document.getElementById("deleteFolderBtn");
+
     const searchInput = document.getElementById("searchInput");
     const sortSelect = document.getElementById("sortSelect");
     const viewModeBtn = document.getElementById("viewModeBtn");
     const themeToggle = document.getElementById("themeToggle");
     const lockBtn = document.getElementById("lockBtn");
+
+    const editFileModal = document.getElementById("editFileModal");
+    const editFileNameInput = document.getElementById("editFileNameInput");
+    const editFileFolderSelect = document.getElementById("editFileFolderSelect");
+    const cancelEditFileBtn = document.getElementById("cancelEditFileBtn");
+    const saveEditFileBtn = document.getElementById("saveEditFileBtn");
+
+    const folderModal = document.getElementById("folderModal");
+    const folderModalTitle = document.getElementById("folderModalTitle");
+    const folderNameInput = document.getElementById("folderNameInput");
+    const cancelFolderBtn = document.getElementById("cancelFolderBtn");
+    const saveFolderBtn = document.getElementById("saveFolderBtn");
 
     const viewerModal = document.getElementById("viewerModal");
     const viewerTitle = document.getElementById("viewerTitle");
@@ -1630,6 +1735,16 @@
       `;
     }
 
+    function getFileFolderId(file) {
+      return file.folderId && allFolders.some(fd => fd.id === file.folderId) ? file.folderId : "root";
+    }
+
+    function getFolderName(folderId) {
+      if (!folderId || folderId === "root") return "General";
+      const found = allFolders.find(f => f.id === folderId);
+      return found ? found.name : "General";
+    }
+
     // ================= 6. THEME & STRICT AUTO-LOCK SECURITY =================
     sessionStorage.removeItem("cv_unlocked");
     localStorage.removeItem("cv_unlocked");
@@ -1662,9 +1777,14 @@
       activeVaultRoot = "";
       isSystemDialogOpen = false;
       if (unsubscribeMeta) { unsubscribeMeta(); unsubscribeMeta = null; }
+      if (unsubscribeFolders) { unsubscribeFolders(); unsubscribeFolders = null; }
       allFiles = [];
+      allFolders = [];
+      currentFolder = "all";
       dataCache.clear();
       closeViewer();
+      editFileModal.style.display = "none";
+      folderModal.style.display = "none";
       filesGrid.innerHTML = "";
       appShell.style.display = "none";
       lockScreen.style.display = "flex";
@@ -1695,7 +1815,6 @@
     }
 
     pinInput.addEventListener("input", () => tryUnlock(false));
-
     unlockForm.addEventListener("submit", (e) => {
       e.preventDefault();
       tryUnlock(true);
@@ -1704,9 +1823,7 @@
     lockBtn.addEventListener("click", () => lockVault());
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && isUnlocked && !isSystemDialogOpen) {
-        lockVault();
-      }
+      if (document.hidden && isUnlocked && !isSystemDialogOpen) lockVault();
     });
 
     window.addEventListener("blur", () => {
@@ -1715,23 +1832,15 @@
         if (!isUnlocked || isSystemDialogOpen) return;
         const activeTag = document.activeElement?.tagName;
         if (activeTag === "IFRAME") return;
-        if (!document.hasFocus()) {
-          lockVault();
-        }
+        if (!document.hasFocus()) lockVault();
       }, 90);
     });
 
     window.addEventListener("focus", () => {
       if (isSystemDialogOpen) resumeAutoLockAfterDialog(450);
     });
-
-    window.addEventListener("afterprint", () => {
-      resumeAutoLockAfterDialog(450);
-    });
-
-    window.addEventListener("pagehide", () => {
-      if (isUnlocked) lockVault();
-    });
+    window.addEventListener("afterprint", () => resumeAutoLockAfterDialog(450));
+    window.addEventListener("pagehide", () => { if (isUnlocked) lockVault(); });
 
     // ================= 7. THUMBNAIL GENERATORS =================
     async function generatePdfThumbnail(dataUrl) {
@@ -1795,17 +1904,37 @@
             }
           }
         } catch {
-          // skip silently
+          // skip
         }
       }
     }
 
-    // ================= 8. FIREBASE REALTIME SYNC =================
+    // ================= 8. FIREBASE REALTIME SYNC (FILES + FOLDERS) =================
     function connectFirebase() {
       if (!activeVaultRoot) return;
       setConnectionState("", "Syncing...");
       alertBanner.style.display = "none";
+
       const metaRef = ref(db, `${activeVaultRoot}/meta`);
+      const foldersRef = ref(db, `${activeVaultRoot}/folders`);
+
+      if (unsubscribeFolders) unsubscribeFolders();
+      unsubscribeFolders = onValue(
+        foldersRef,
+        (snap) => {
+          if (!isUnlocked) return;
+          const val = snap.val() || {};
+          allFolders = Object.values(val).sort((a, b) =>
+            (a.name || "").localeCompare(b.name || "", undefined, { numeric: true, sensitivity: "base" })
+          );
+          if (currentFolder !== "all" && currentFolder !== "root" && !allFolders.some(f => f.id === currentFolder)) {
+            currentFolder = "all";
+          }
+          renderFolders();
+          renderFiles();
+        },
+        () => {}
+      );
 
       if (unsubscribeMeta) unsubscribeMeta();
       unsubscribeMeta = onValue(
@@ -1817,6 +1946,7 @@
           const val = snapshot.val() || {};
           allFiles = Object.values(val);
           updateStats();
+          renderFolders();
           renderFiles();
           backfillMissingThumbnails(allFiles);
         },
@@ -1843,7 +1973,132 @@
       document.getElementById("statSize").textContent = formatBytes(totalBytes);
     }
 
-    // ================= 9. UPLOAD LOGIC =================
+    // ================= 9. FOLDER SYSTEM (CREATE, SWITCH, RENAME, DELETE) =================
+    function renderFolders() {
+      const counts = { all: allFiles.length, root: 0 };
+      for (const fd of allFolders) counts[fd.id] = 0;
+      for (const file of allFiles) {
+        const fid = getFileFolderId(file);
+        counts[fid] = (counts[fid] || 0) + 1;
+      }
+
+      const chips = [
+        `<button class="folder-chip ${currentFolder === "all" ? "active" : ""}" data-folder="all">
+          🗂️ All <span class="folder-count">${counts.all}</span>
+        </button>`,
+        `<button class="folder-chip ${currentFolder === "root" ? "active" : ""}" data-folder="root">
+          📂 General <span class="folder-count">${counts.root}</span>
+        </button>`,
+        ...allFolders.map(fd => `
+          <button class="folder-chip ${currentFolder === fd.id ? "active" : ""}" data-folder="${fd.id}">
+            📁 ${escapeHtml(fd.name)} <span class="folder-count">${counts[fd.id] || 0}</span>
+          </button>
+        `)
+      ];
+
+      folderList.innerHTML = chips.join("");
+
+      // Show Rename & Delete icons only when a custom folder is active
+      const isCustom = currentFolder !== "all" && currentFolder !== "root";
+      renameFolderBtn.style.display = isCustom ? "inline-flex" : "none";
+      deleteFolderBtn.style.display = isCustom ? "inline-flex" : "none";
+
+      // Sync upload folder selector options
+      const prevUploadVal = uploadFolder.value;
+      const folderOptions = [
+        `<option value="root">📁 General</option>`,
+        ...allFolders.map(fd => `<option value="${fd.id}">📁 ${escapeHtml(fd.name)}</option>`)
+      ].join("");
+      uploadFolder.innerHTML = folderOptions;
+
+      if (currentFolder !== "all") {
+        uploadFolder.value = currentFolder;
+      } else if (prevUploadVal && (prevUploadVal === "root" || allFolders.some(f => f.id === prevUploadVal))) {
+        uploadFolder.value = prevUploadVal;
+      } else {
+        uploadFolder.value = "root";
+      }
+    }
+
+    folderList.addEventListener("click", (e) => {
+      const chip = e.target.closest(".folder-chip");
+      if (!chip) return;
+      currentFolder = chip.dataset.folder;
+      renderFolders();
+      renderFiles();
+    });
+
+    function openFolderModal(mode) {
+      folderModalMode = mode;
+      if (mode === "create") {
+        folderModalTitle.textContent = "नया फोल्डर बनाएं";
+        folderNameInput.value = "";
+      } else {
+        folderModalTitle.textContent = "फोल्डर का नाम बदलें";
+        folderNameInput.value = getFolderName(currentFolder);
+      }
+      folderModal.style.display = "flex";
+      setTimeout(() => { folderNameInput.focus(); folderNameInput.select(); }, 40);
+    }
+
+    newFolderBtn.addEventListener("click", () => openFolderModal("create"));
+    renameFolderBtn.addEventListener("click", () => openFolderModal("rename"));
+    cancelFolderBtn.addEventListener("click", () => { folderModal.style.display = "none"; });
+
+    async function saveFolderAction() {
+      if (!activeVaultRoot) return;
+      const name = folderNameInput.value.trim();
+      if (!name) return;
+
+      try {
+        if (folderModalMode === "create") {
+          const id = "fd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          await set(ref(db, `${activeVaultRoot}/folders/${id}`), {
+            id,
+            name,
+            createdAt: Date.now()
+          });
+          currentFolder = id;
+          showToast(`फोल्डर बना: ${name}`);
+        } else if (currentFolder !== "all" && currentFolder !== "root") {
+          await update(ref(db, `${activeVaultRoot}/folders/${currentFolder}`), { name });
+          showToast("फोल्डर का नाम बदल गया!");
+        }
+        folderModal.style.display = "none";
+      } catch {
+        showToast("फोल्डर सेव नहीं हो सका");
+      }
+    }
+
+    saveFolderBtn.addEventListener("click", saveFolderAction);
+    folderNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); saveFolderAction(); }
+      if (e.key === "Escape") folderModal.style.display = "none";
+    });
+
+    deleteFolderBtn.addEventListener("click", async () => {
+      if (!activeVaultRoot || currentFolder === "all" || currentFolder === "root") return;
+      const fname = getFolderName(currentFolder);
+      pauseAutoLockForDialog(30000);
+      const ok = confirm(`क्या आप "${fname}" फोल्डर डिलीट करना चाहते हैं?\n(इसके अंदर की फाइलें सुरक्षित रूप से General में आ जाएंगी।)`);
+      resumeAutoLockAfterDialog(300);
+      if (!ok) return;
+
+      try {
+        // Move any files in this folder safely to root/General
+        const filesInFolder = allFiles.filter(f => f.folderId === currentFolder);
+        for (const f of filesInFolder) {
+          await update(ref(db, `${activeVaultRoot}/meta/${f.id}`), { folderId: "root" });
+        }
+        await remove(ref(db, `${activeVaultRoot}/folders/${currentFolder}`));
+        currentFolder = "all";
+        showToast(`फोल्डर डिलीट हो गया: ${fname}`);
+      } catch {
+        showToast("फोल्डर डिलीट नहीं हो सका");
+      }
+    });
+
+    // ================= 10. UPLOAD LOGIC =================
     function openFilePicker() {
       pauseAutoLockForDialog(120000);
       fileInput.click();
@@ -1904,6 +2159,7 @@
     async function handleUploadQueue(fileList) {
       if (!activeVaultRoot) return;
       const files = Array.from(fileList);
+      const targetFolderId = uploadFolder.value || "root";
       uploadProgressWrap.style.display = "block";
 
       for (let i = 0; i < files.length; i++) {
@@ -1964,7 +2220,7 @@
             kind,
             mime: file.type || (kind === "pdf" ? "application/pdf" : kind === "html" ? "text/html" : "image/jpeg"),
             size: finalSize,
-            tag: uploadTag.value || "General",
+            folderId: targetFolderId,
             createdAt: Date.now(),
             chunksCount: totalChunks,
             thumb,
@@ -1991,7 +2247,7 @@
       }, 600);
     }
 
-    // ================= 10. RENDER FILE GRID (NAME TOP -> THUMBNAIL -> 4 ICONS 1 ROW) =================
+    // ================= 11. RENDER FILE GRID (FOLDER FILTER + A-Z / Z-A SORTING) =================
     document.getElementById("typeFilters").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-pill");
       if (!btn) return;
@@ -2046,9 +2302,12 @@
     function renderFiles() {
       const q = searchInput.value.trim().toLowerCase();
       let list = allFiles.filter(f => {
+        const fid = getFileFolderId(f);
+        if (currentFolder !== "all" && fid !== currentFolder) return false;
         if (currentFilter !== "all" && f.kind !== currentFilter) return false;
         if (q) {
-          const hay = `${f.name} ${f.tag || ""} ${f.kind} ${f.htmlTitle || ""}`.toLowerCase();
+          const fname = getFolderName(fid);
+          const hay = `${f.name} ${fname} ${f.kind} ${f.htmlTitle || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2058,8 +2317,10 @@
       list.sort((a, b) => {
         if (sortBy === "newest") return (b.createdAt || 0) - (a.createdAt || 0);
         if (sortBy === "oldest") return (a.createdAt || 0) - (b.createdAt || 0);
-        if (sortBy === "name") return (a.name || "").localeCompare(b.name || "");
-        if (sortBy === "size") return (b.size || 0) - (a.size || 0);
+        if (sortBy === "az") return (a.name || "").localeCompare(b.name || "", undefined, { numeric: true, sensitivity: "base" });
+        if (sortBy === "za") return (b.name || "").localeCompare(a.name || "", undefined, { numeric: true, sensitivity: "base" });
+        if (sortBy === "sizeDesc") return (b.size || 0) - (a.size || 0);
+        if (sortBy === "sizeAsc") return (a.size || 0) - (b.size || 0);
         return 0;
       });
 
@@ -2070,14 +2331,14 @@
               <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
               <polyline points="13 2 13 9 20 9"></polyline>
             </svg>
-            <h3>कोई फाइल नहीं मिली</h3>
+            <h3>इस फोल्डर में कोई फाइल नहीं है</h3>
             <p>ऊपर "Upload" बटन से PDF, Image या HTML फाइल अपलोड करें।</p>
           </div>`;
         return;
       }
 
       filesGrid.innerHTML = list.map(file => {
-        // First icon: Print for PDF/Image, Open for HTML (NO Print for HTML!)
+        const folderLabel = getFolderName(getFileFolderId(file));
         const firstBtn = file.kind !== "html"
           ? `<button class="btn btn-primary act-btn" data-action="print" title="Print">
                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -2097,7 +2358,6 @@
 
         return `
           <article class="file-card" data-id="${file.id}">
-            <!-- 1. TOP: File Name + Size/Date -->
             <div class="card-info">
               <div class="file-title" data-action="view" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
               <div class="file-meta">
@@ -2106,14 +2366,12 @@
               </div>
             </div>
 
-            <!-- 2. MIDDLE: Thumbnail (Tap to Open) -->
             <div class="card-thumb" data-action="view" title="खोलने के लिए टैप करें">
               ${getThumbHtml(file)}
               <span class="type-badge ${file.kind}">${file.kind.toUpperCase()}</span>
-              ${file.tag ? `<span class="tag-badge">${escapeHtml(file.tag)}</span>` : ""}
+              <span class="tag-badge">📁 ${escapeHtml(folderLabel)}</span>
             </div>
 
-            <!-- 3. BOTTOM: All 4 Icons in 1 Single Row -->
             <div class="card-actions">
               ${firstBtn}
               <button class="btn btn-success act-btn" data-action="download" title="Download">
@@ -2124,7 +2382,7 @@
                 </svg>
                 <span class="act-label">Save</span>
               </button>
-              <button class="btn act-btn" data-action="rename" title="Rename / Edit">
+              <button class="btn act-btn" data-action="edit" title="Edit Name / Move Folder">
                 <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M12 20h9"></path>
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -2157,8 +2415,51 @@
       if (action === "view") openViewer(file);
       else if (action === "print" && file.kind !== "html") quickPrintFile(file);
       else if (action === "download") downloadFile(file);
-      else if (action === "rename") renameFile(file);
+      else if (action === "edit") openEditFileModal(file);
       else if (action === "delete") deleteFile(file);
+    });
+
+    // ================= 12. EDIT FILE (RENAME + MOVE FOLDER) =================
+    function openEditFileModal(file) {
+      editingFileObj = file;
+      editFileNameInput.value = file.name || "";
+      editFileFolderSelect.innerHTML = [
+        `<option value="root">📁 General</option>`,
+        ...allFolders.map(fd => `<option value="${fd.id}">📁 ${escapeHtml(fd.name)}</option>`)
+      ].join("");
+      editFileFolderSelect.value = getFileFolderId(file);
+      editFileModal.style.display = "flex";
+      setTimeout(() => { editFileNameInput.focus(); editFileNameInput.select(); }, 40);
+    }
+
+    cancelEditFileBtn.addEventListener("click", () => {
+      editFileModal.style.display = "none";
+      editingFileObj = null;
+    });
+
+    async function saveEditFileAction() {
+      if (!activeVaultRoot || !editingFileObj) return;
+      const newName = editFileNameInput.value.trim();
+      const newFolderId = editFileFolderSelect.value || "root";
+      if (!newName) return;
+
+      try {
+        await update(ref(db, `${activeVaultRoot}/meta/${editingFileObj.id}`), {
+          name: newName,
+          folderId: newFolderId
+        });
+        editFileModal.style.display = "none";
+        editingFileObj = null;
+        showToast("फाइल अपडेट हो गई!");
+      } catch {
+        showToast("अपडेट नहीं हो सका");
+      }
+    }
+
+    saveEditFileBtn.addEventListener("click", saveEditFileAction);
+    editFileNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); saveEditFileAction(); }
+      if (e.key === "Escape") { editFileModal.style.display = "none"; editingFileObj = null; }
     });
 
     async function downloadFile(file, existingDataUrl = null) {
@@ -2181,20 +2482,6 @@
       }
     }
 
-    async function renameFile(file) {
-      if (!activeVaultRoot) return;
-      pauseAutoLockForDialog(30000);
-      const newName = prompt("नया फाइल नाम लिखें:", file.name);
-      resumeAutoLockAfterDialog(300);
-      if (!newName || !newName.trim() || newName.trim() === file.name) return;
-      try {
-        await update(ref(db, `${activeVaultRoot}/meta/${file.id}`), { name: newName.trim() });
-        showToast("फाइल का नाम बदल गया!");
-      } catch {
-        showToast("Rename नहीं हो सका");
-      }
-    }
-
     async function deleteFile(file) {
       if (!activeVaultRoot) return;
       pauseAutoLockForDialog(30000);
@@ -2211,7 +2498,7 @@
       }
     }
 
-    // ================= 11. FETCH CHUNKED FILE DATA =================
+    // ================= 13. FETCH CHUNKED FILE DATA =================
     async function fetchFileDataUrl(file) {
       if (dataCache.has(file.id)) return dataCache.get(file.id);
       if (!activeVaultRoot) throw new Error("Vault locked");
@@ -2224,7 +2511,7 @@
       return dataUrl;
     }
 
-    // ================= 12. IN-BROWSER VIEWER MODAL =================
+    // ================= 14. IN-BROWSER VIEWER MODAL =================
     function closeViewer() {
       viewerModal.style.display = "none";
       viewerBody.innerHTML = "";
@@ -2395,7 +2682,7 @@
       }
     }
 
-    // ================= 13. ORIGINAL QUALITY PRINT (PDF & IMAGE ONLY) =================
+    // ================= 15. ORIGINAL QUALITY PRINT (PDF & IMAGE ONLY) =================
     async function printOriginalPdf(dataUrl, existingBlobUrl = null) {
       pauseAutoLockForDialog(120000);
       try {

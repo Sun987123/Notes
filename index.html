@@ -298,8 +298,26 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
+    }
+
+    .header-actions .btn {
+      height: 30px;
+      padding: 0 9px;
+      font-size: 11px;
+      gap: 4px;
+    }
+
+    .header-actions .btn-icon {
+      width: 30px;
+      padding: 0;
+    }
+
+    .header-actions .btn.active-toggle {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
     /* Capsule Buttons & Controls */
@@ -566,13 +584,23 @@
       color: var(--text);
     }
 
-    .folder-del-btn {
+    .folder-edit-actions {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #appShell.edit-mode .folder-edit-actions {
+      display: inline-flex;
+    }
+
+    .folder-mini-btn {
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 1px solid rgba(220, 38, 38, 0.3);
-      background: var(--danger-soft);
-      color: var(--danger);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -580,9 +608,22 @@
       transition: background 0.15s, color 0.15s, transform 0.1s;
     }
 
+    .folder-mini-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .folder-del-btn {
+      border-color: rgba(220, 38, 38, 0.32);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
     .folder-del-btn:hover {
       background: var(--danger);
       color: #fff;
+      border-color: var(--danger);
     }
 
     .folder-name {
@@ -602,13 +643,48 @@
       color: var(--text-muted);
     }
 
-    /* ================= HIGH DENSITY FILE GRID ================= */
+    /* ================= HIGH DENSITY FILE GRID (RESIZABLE BOXES) ================= */
     .files-grid {
+      --card-min-w: 200px;
+      --thumb-h: 120px;
+      --folder-pad: 12px;
+      --folder-icon: 38px;
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-min-w), 1fr));
       gap: 8px;
       width: 100%;
     }
+
+    .files-grid.size-sm {
+      --card-min-w: 145px;
+      --thumb-h: 82px;
+      --folder-pad: 9px;
+      --folder-icon: 30px;
+    }
+
+    .files-grid.size-md {
+      --card-min-w: 205px;
+      --thumb-h: 124px;
+      --folder-pad: 12px;
+      --folder-icon: 38px;
+    }
+
+    .files-grid.size-lg {
+      --card-min-w: 285px;
+      --thumb-h: 180px;
+      --folder-pad: 15px;
+      --folder-icon: 44px;
+    }
+
+    .files-grid.size-xl {
+      --card-min-w: 380px;
+      --thumb-h: 245px;
+      --folder-pad: 18px;
+      --folder-icon: 50px;
+    }
+
+    .files-grid .folder-card { padding: var(--folder-pad); }
+    .files-grid .folder-icon-box { width: var(--folder-icon); height: var(--folder-icon); }
 
     .file-card {
       background: var(--surface);
@@ -658,7 +734,7 @@
 
     .card-thumb {
       width: 100%;
-      height: 118px;
+      height: var(--thumb-h);
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -668,6 +744,28 @@
       overflow: hidden;
       cursor: pointer;
       position: relative;
+      transition: height 0.18s ease;
+    }
+
+    .html-thumb-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      pointer-events: none;
+    }
+
+    .html-thumb-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1024px;
+      height: 760px;
+      border: 0;
+      background: #ffffff;
+      transform-origin: top left;
+      pointer-events: none;
     }
 
     .card-thumb img {
@@ -948,15 +1046,10 @@
     }
 
     /* ================= RESPONSIVE BREAKPOINTS ================= */
-    @media (max-width: 1450px) {
-      .files-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    }
     @media (max-width: 1180px) {
-      .files-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .act-label { display: none; }
     }
     @media (max-width: 860px) {
-      .files-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .stats-strip { display: none; }
     }
 
@@ -973,8 +1066,10 @@
       .brand-logo { width: 26px; height: 26px; border-radius: 8px; }
       .brand-title { font-size: 13.5px; }
       .auto-lock-lbl { display: none; }
-      .header-actions .btn { height: 28px; font-size: 10.5px; padding: 0 8px; }
-      .header-actions .btn-icon { width: 28px; padding: 0; }
+      .header-actions { gap: 3px; }
+      .header-actions .btn { height: 27px; font-size: 10px; padding: 0 7px; gap: 3px; }
+      .header-actions .btn-icon { width: 27px; padding: 0; }
+      .header-actions .hide-xs { display: none; }
 
       .control-panel {
         padding: 5px 6px;
@@ -1030,10 +1125,11 @@
         text-align: center;
       }
 
-      .files-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 5px;
-      }
+      .files-grid { gap: 5px; }
+      .files-grid.size-sm { grid-template-columns: repeat(3, minmax(0, 1fr)); --thumb-h: 64px; --folder-pad: 7px; --folder-icon: 26px; }
+      .files-grid.size-md { grid-template-columns: repeat(2, minmax(0, 1fr)); --thumb-h: 92px; --folder-pad: 9px; --folder-icon: 32px; }
+      .files-grid.size-lg { grid-template-columns: 1fr; --thumb-h: 170px; --folder-pad: 12px; --folder-icon: 38px; }
+      .files-grid.size-xl { grid-template-columns: 1fr; --thumb-h: 235px; --folder-pad: 14px; --folder-icon: 44px; }
 
       .file-card {
         padding: 6px;
@@ -1042,18 +1138,17 @@
       }
 
       .folder-card {
-        padding: 9px;
         gap: 6px;
         border-radius: 11px;
       }
 
-      .folder-icon-box { width: 32px; height: 32px; border-radius: 9px; }
+      .folder-icon-box { border-radius: 9px; }
       .folder-name { font-size: 12.5px; }
 
       .file-title { font-size: 11.5px; line-height: 1.25; }
       .file-meta { font-size: 9px; }
 
-      .card-thumb { height: 84px; border-radius: 8px; }
+      .card-thumb { border-radius: 8px; }
       .type-badge { font-size: 8px; padding: 1px 5px; top: 4px; left: 4px; }
       .tag-badge { font-size: 8px; padding: 1px 5px; top: 4px; right: 4px; max-width: 60px; }
 
@@ -1143,8 +1238,24 @@
       </div>
 
       <div class="header-actions">
+        <button class="btn" id="boxSizeBtn" title="Box & Preview Size बदलें (S / M / L / XL)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="boxSizeLbl">M</span>
+        </button>
+        <button class="btn" id="editModeBtn" title="Folder Edit / Delete मोड चालू या बंद करें">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span class="hide-xs">Edit</span>
+        </button>
         <button class="btn btn-icon" id="themeToggle" title="Dark / Light Mode">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
             <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
@@ -1153,11 +1264,11 @@
           </svg>
         </button>
         <button class="btn btn-danger" id="lockBtn" title="Vault बंद करें">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <rect x="3" y="11" width="18" height="11" rx="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
-          Lock
+          <span class="hide-xs">Lock</span>
         </button>
       </div>
     </header>
@@ -1324,6 +1435,12 @@
     let activeFolder = null;
     let currentFilter = "all";
     let isListView = false;
+    let isEditMode = false;
+    const BOX_SIZES = ["sm", "md", "lg", "xl"];
+    const BOX_SIZE_LABELS = { sm: "S", md: "M", lg: "L", xl: "XL" };
+    let currentBoxSize = localStorage.getItem("cv_box_size");
+    if (!BOX_SIZES.includes(currentBoxSize)) currentBoxSize = "md";
+    const htmlThumbLoading = new Set();
     let unsubscribeMeta = null;
     let unsubscribeFolders = null;
     const dataCache = new Map();
@@ -1360,6 +1477,9 @@
     const searchInput = document.getElementById("searchInput");
     const sortSelect = document.getElementById("sortSelect");
     const viewModeBtn = document.getElementById("viewModeBtn");
+    const boxSizeBtn = document.getElementById("boxSizeBtn");
+    const boxSizeLbl = document.getElementById("boxSizeLbl");
+    const editModeBtn = document.getElementById("editModeBtn");
     const themeToggle = document.getElementById("themeToggle");
     const lockBtn = document.getElementById("lockBtn");
 
@@ -1476,6 +1596,36 @@
       sortSelect.value = savedSort;
     }
 
+    function applyBoxSize(size) {
+      currentBoxSize = BOX_SIZES.includes(size) ? size : "md";
+      BOX_SIZES.forEach(s => filesGrid.classList.remove("size-" + s));
+      filesGrid.classList.add("size-" + currentBoxSize);
+      boxSizeLbl.textContent = BOX_SIZE_LABELS[currentBoxSize];
+      localStorage.setItem("cv_box_size", currentBoxSize);
+      requestAnimationFrame(scaleHtmlThumbIframes);
+    }
+
+    function setEditMode(enabled) {
+      isEditMode = !!enabled;
+      appShell.classList.toggle("edit-mode", isEditMode);
+      editModeBtn.classList.toggle("active-toggle", isEditMode);
+    }
+
+    applyBoxSize(currentBoxSize);
+
+    boxSizeBtn.addEventListener("click", () => {
+      const nextIdx = (BOX_SIZES.indexOf(currentBoxSize) + 1) % BOX_SIZES.length;
+      applyBoxSize(BOX_SIZES[nextIdx]);
+      showToast(`Box Size: ${BOX_SIZE_LABELS[BOX_SIZES[nextIdx]]}`);
+    });
+
+    editModeBtn.addEventListener("click", () => {
+      setEditMode(!isEditMode);
+      showToast(isEditMode ? "Edit Mode ON: फोल्डर एडिट/डिलीट कर सकते हैं" : "Edit Mode OFF");
+    });
+
+    window.addEventListener("resize", () => requestAnimationFrame(scaleHtmlThumbIframes));
+
     themeToggle.addEventListener("click", () => {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
@@ -1504,6 +1654,7 @@
       isSystemDialogOpen = false;
       if (unsubscribeMeta) { unsubscribeMeta(); unsubscribeMeta = null; }
       if (unsubscribeFolders) { unsubscribeFolders(); unsubscribeFolders = null; }
+      setEditMode(false);
       allFiles = [];
       vaultFolders = [...DEFAULT_FOLDERS];
       dataCache.clear();
@@ -1658,14 +1809,17 @@
         (snap) => {
           if (!isUnlocked) return;
           const val = snap.val();
-          if (Array.isArray(val) && val.length) {
-            const cleaned = val.map(v => String(v || "").trim()).filter(Boolean);
-            vaultFolders = cleaned.includes("General") ? cleaned : ["General", ...cleaned];
-          } else if (val && typeof val === "object") {
-            const cleaned = Object.values(val).map(v => String(v || "").trim()).filter(Boolean);
-            vaultFolders = cleaned.includes("General") ? cleaned : ["General", ...cleaned];
-          } else {
+          if (val === null || val === undefined) {
             vaultFolders = [...DEFAULT_FOLDERS];
+          } else if (val && typeof val === "object" && !Array.isArray(val) && "initialized" in val) {
+            const rawList = Array.isArray(val.list) ? val.list : (val.list ? Object.values(val.list) : []);
+            vaultFolders = rawList.map(v => String(v || "").trim()).filter(Boolean);
+          } else if (Array.isArray(val)) {
+            vaultFolders = val.map(v => String(v || "").trim()).filter(Boolean);
+          } else if (typeof val === "object") {
+            vaultFolders = Object.values(val).map(v => String(v || "").trim()).filter(Boolean);
+          } else {
+            vaultFolders = [];
           }
           syncFolderDropdown();
           renderFiles();
@@ -1871,6 +2025,10 @@
 
     function syncFolderDropdown() {
       const prev = uploadTag.value;
+      if (!vaultFolders.length) {
+        uploadTag.innerHTML = `<option value="General">General</option>`;
+        return;
+      }
       uploadTag.innerHTML = vaultFolders
         .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
         .join("");
@@ -1879,8 +2037,15 @@
       } else if (vaultFolders.includes(prev)) {
         uploadTag.value = prev;
       } else {
-        uploadTag.value = "General";
+        uploadTag.value = vaultFolders[0];
       }
+    }
+
+    async function saveFoldersList(list) {
+      await set(ref(db, `${activeVaultRoot}/folders`), {
+        initialized: true,
+        list
+      });
     }
 
     async function addNewFolder() {
@@ -1896,7 +2061,7 @@
       }
       const updated = [...vaultFolders, name];
       try {
-        await set(ref(db, `${activeVaultRoot}/folders`), updated);
+        await saveFoldersList(updated);
         vaultFolders = updated;
         syncFolderDropdown();
         uploadTag.value = name;
@@ -1907,28 +2072,55 @@
       }
     }
 
-    async function deleteFolder(folderName) {
+    async function renameFolder(oldName) {
       if (!activeVaultRoot) return;
-      if (folderName === "General") {
-        showToast('"General" डिफ़ॉल्ट फोल्डर डिलीट नहीं किया जा सकता');
+      pauseAutoLockForDialog(30000);
+      const raw = prompt(`"${oldName}" फोल्डर का नया नाम लिखें:`, oldName);
+      resumeAutoLockAfterDialog(300);
+      if (!raw || !raw.trim() || raw.trim() === oldName) return;
+      const newName = raw.trim().slice(0, 40);
+      if (vaultFolders.some(f => f.toLowerCase() === newName.toLowerCase())) {
+        showToast(`"${newName}" नाम का फोल्डर पहले से मौजूद है!`);
         return;
       }
+
+      try {
+        const filesInFolder = allFiles.filter(f => ((f.tag || "General").trim() || "General") === oldName);
+        for (const f of filesInFolder) {
+          await update(ref(db, `${activeVaultRoot}/meta/${f.id}`), { tag: newName });
+        }
+        const updated = vaultFolders.map(f => (f === oldName ? newName : f));
+        if (!updated.includes(newName)) updated.push(newName);
+        await saveFoldersList(updated);
+        vaultFolders = updated;
+        if (activeFolder === oldName) activeFolder = newName;
+        syncFolderDropdown();
+        renderFiles();
+        showToast(`फोल्डर का नाम बदल गया: ${newName}`);
+      } catch {
+        showToast("फोल्डर का नाम नहीं बदल सका");
+      }
+    }
+
+    async function deleteFolder(folderName) {
+      if (!activeVaultRoot) return;
       const filesInFolder = allFiles.filter(f => ((f.tag || "General").trim() || "General") === folderName);
       pauseAutoLockForDialog(30000);
       const msg = filesInFolder.length
-        ? `फोल्डर "${folderName}" में ${filesInFolder.length} फाइलें हैं। फोल्डर डिलीट करने पर इसकी फाइलें "General" में मूव हो जाएँगी। जारी रखें?`
-        : `क्या आप "${folderName}" फोल्डर डिलीट करना चाहते हैं?`;
+        ? `फोल्डर "${folderName}" में ${filesInFolder.length} फाइलें हैं। क्या आप इस फोल्डर और इसकी सभी ${filesInFolder.length} फाइलों को हमेशा के लिए डिलीट करना चाहते हैं?`
+        : `क्या आप "${folderName}" फोल्डर को हमेशा के लिए डिलीट करना चाहते हैं?`;
       const ok = confirm(msg);
       resumeAutoLockAfterDialog(300);
       if (!ok) return;
 
       try {
         for (const f of filesInFolder) {
-          await update(ref(db, `${activeVaultRoot}/meta/${f.id}`), { tag: "General" });
+          await remove(ref(db, `${activeVaultRoot}/meta/${f.id}`));
+          await remove(ref(db, `${activeVaultRoot}/chunks/${f.id}`));
+          dataCache.delete(f.id);
         }
         const updated = vaultFolders.filter(f => f !== folderName);
-        if (!updated.includes("General")) updated.unshift("General");
-        await set(ref(db, `${activeVaultRoot}/folders`), updated);
+        await saveFoldersList(updated);
         vaultFolders = updated;
         if (activeFolder === folderName) activeFolder = null;
         syncFolderDropdown();
@@ -1958,11 +2150,13 @@
       if ((file.kind === "img" || file.kind === "pdf") && file.thumb) {
         return `<img src="${file.thumb}" alt="${escapeHtml(file.name)}" loading="lazy" />`;
       }
-      if (file.kind === "html" && (file.htmlTitle || file.htmlSnippet)) {
+      if (file.kind === "html") {
         return `
-          <div class="html-mini-preview">
-            <div class="html-mini-title">${escapeHtml(file.htmlTitle || file.name)}</div>
-            <div class="html-mini-snippet">${escapeHtml(file.htmlSnippet || "")}</div>
+          <div class="html-thumb-stage" data-html-thumb="${file.id}">
+            <div class="html-mini-preview">
+              <div class="html-mini-title">${escapeHtml(file.htmlTitle || file.name)}</div>
+              <div class="html-mini-snippet">${escapeHtml(file.htmlSnippet || "HTML Preview लोड हो रहा है...")}</div>
+            </div>
           </div>`;
       }
       if (file.kind === "pdf") {
@@ -1983,6 +2177,50 @@
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
         <circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>
       </svg>`;
+    }
+
+    function scaleHtmlThumbIframes() {
+      document.querySelectorAll(".html-thumb-stage").forEach(stage => {
+        const iframe = stage.querySelector(".html-thumb-iframe");
+        if (!iframe) return;
+        const w = stage.clientWidth || 180;
+        const scale = w / 1024;
+        iframe.style.transform = `scale(${scale})`;
+      });
+    }
+
+    async function hydrateHtmlThumbnails() {
+      const stages = document.querySelectorAll(".html-thumb-stage[data-html-thumb]");
+      for (const stage of stages) {
+        if (!isUnlocked || !activeVaultRoot) return;
+        const fileId = stage.dataset.htmlThumb;
+        const file = allFiles.find(f => f.id === fileId);
+        if (!file) continue;
+
+        const mountIframe = (dataUrl) => {
+          if (!stage.isConnected) return;
+          try {
+            const htmlText = new TextDecoder("utf-8").decode(dataUrlToUint8Array(dataUrl));
+            stage.innerHTML = `<iframe class="html-thumb-iframe" sandbox="allow-same-origin" loading="lazy" tabindex="-1"></iframe>`;
+            const iframe = stage.querySelector(".html-thumb-iframe");
+            iframe.srcdoc = htmlText;
+            const w = stage.clientWidth || 180;
+            iframe.style.transform = `scale(${w / 1024})`;
+          } catch {}
+        };
+
+        if (dataCache.has(fileId)) {
+          mountIframe(dataCache.get(fileId));
+          continue;
+        }
+
+        if (htmlThumbLoading.has(fileId)) continue;
+        htmlThumbLoading.add(fileId);
+        fetchFileDataUrl(file)
+          .then(dataUrl => mountIframe(dataUrl))
+          .catch(() => {})
+          .finally(() => htmlThumbLoading.delete(fileId));
+      }
     }
 
     function renderFolders() {
@@ -2016,6 +2254,18 @@
         return a.order - b.order;
       });
 
+      if (!folders.length) {
+        filesGrid.innerHTML = `
+          <div class="empty-state">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.5">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <h3>कोई फोल्डर नहीं है</h3>
+            <p>ऊपर "Folder" बटन से नया फोल्डर बनाएं।</p>
+          </div>`;
+        return;
+      }
+
       filesGrid.innerHTML = folders.map(folder => `
         <article class="folder-card" data-folder="${escapeHtml(folder.name)}">
           <div class="folder-card-top">
@@ -2026,13 +2276,20 @@
             </div>
             <div class="folder-card-right">
               <span class="folder-count-pill">${folder.count} ${folder.count === 1 ? "file" : "files"}</span>
-              ${folder.name !== "General" ? `
-                <button class="folder-del-btn" data-delete-folder="${escapeHtml(folder.name)}" title="फोल्डर डिलीट करें">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <span class="folder-edit-actions">
+                <button class="folder-mini-btn" data-rename-folder="${escapeHtml(folder.name)}" title="फोल्डर का नाम बदलें">
+                  <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </button>
+                <button class="folder-mini-btn folder-del-btn" data-delete-folder="${escapeHtml(folder.name)}" title="फोल्डर डिलीट करें">
+                  <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
                     <polyline points="3 6 5 6 21 6"></polyline>
                     <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
                   </svg>
-                </button>` : ""}
+                </button>
+              </span>
             </div>
           </div>
           <div class="folder-name" title="${escapeHtml(folder.name)}">${escapeHtml(folder.name)}</div>
@@ -2163,9 +2420,18 @@
           </article>
         `;
       }).join("");
+
+      hydrateHtmlThumbnails();
     }
 
     filesGrid.addEventListener("click", async (e) => {
+      const renFolderBtn = e.target.closest("[data-rename-folder]");
+      if (renFolderBtn) {
+        e.stopPropagation();
+        renameFolder(renFolderBtn.dataset.renameFolder);
+        return;
+      }
+
       const delFolderBtn = e.target.closest("[data-delete-folder]");
       if (delFolderBtn) {
         e.stopPropagation();

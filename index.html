@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>File Viewer & Printer</title>
-  <!-- PWA Meta Tags for Android & iOS Install -->
+  
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#2563eb" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- PDF.js for PDF Page-1 Thumbnails & Mobile Printing -->
+  
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -117,7 +117,7 @@
     }
     .lock-install-btn.show { display: inline-flex; }
 
-    /* ================= LOCK SCREEN ================= */
+    
     #lockScreen {
       position: fixed;
       inset: 0;
@@ -201,6 +201,11 @@
       box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
+    .pin-input.pin-masked {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
+
     .pin-toggle {
       position: absolute;
       right: 12px;
@@ -215,7 +220,7 @@
       align-items: center;
     }
 
-    /* ================= FULL WIDTH ULTRA COMPACT DASHBOARD ================= */
+    
     #appShell {
       display: none;
       width: 100%;
@@ -347,7 +352,7 @@
       border-color: var(--primary);
     }
 
-    /* Capsule Buttons & Controls */
+    
     .btn {
       height: 34px;
       padding: 0 12px;
@@ -377,7 +382,7 @@
     .btn-icon { width: 34px; padding: 0; flex-shrink: 0; }
     .btn-sm { height: 28px; padding: 0 10px; font-size: 11px; }
 
-    /* Alert Banner */
+    
     #alertBanner {
       display: none;
       width: 100%;
@@ -389,7 +394,7 @@
       font-size: 12px;
     }
 
-    /* Compact Control Bar */
+    
     .control-panel {
       width: 100%;
       background: var(--surface);
@@ -501,7 +506,7 @@
       border-color: var(--primary);
     }
 
-    /* Upload Progress Bar */
+    
     #uploadProgressWrap {
       display: none;
       width: 100%;
@@ -535,7 +540,7 @@
       transition: width 0.2s ease;
     }
 
-    /* ================= FOLDER NAVIGATION BAR & FOLDER CARDS ================= */
+    
     .folder-bar {
       display: none;
       align-items: center;
@@ -703,7 +708,7 @@
       color: var(--text-muted);
     }
 
-    /* ================= HIGH DENSITY FILE GRID (RESIZABLE BOXES) ================= */
+    
     .files-grid {
       --card-min-w: 200px;
       --thumb-h: 120px;
@@ -945,7 +950,7 @@
       font-size: 10.5px;
     }
 
-    /* ================= CLEAN NAME-ONLY LIST VIEW (FOLDERS & FILES) ================= */
+    
     .files-grid.list-view {
       grid-template-columns: 1fr;
       gap: 4px;
@@ -1049,7 +1054,7 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ================= FULL-SCREEN IN-APP FILE VIEWER (WITH BACK NAV & FORM SYNC) ================= */
+    
     #inAppViewer {
       position: fixed;
       inset: 0;
@@ -1219,7 +1224,7 @@
       padding: 24px;
     }
 
-    /* ================= IN-PAGE MODAL DIALOG (NO NATIVE PROMPT/CONFIRM) ================= */
+    
     #appModal {
       position: fixed;
       inset: 0;
@@ -1283,7 +1288,7 @@
       gap: 8px;
     }
 
-    /* Toast Notification */
+    
     #toast {
       position: fixed;
       bottom: 14px;
@@ -1308,7 +1313,7 @@
 
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Hidden reusable native print iframe */
+    
     #nativePrintFrame {
       position: fixed;
       width: 0;
@@ -1318,7 +1323,7 @@
       pointer-events: none;
     }
 
-    /* Mobile Fallback Print Sheet */
+    
     #printSheet { display: none; }
 
     @page { margin: 0; }
@@ -1370,7 +1375,7 @@
       }
     }
 
-    /* ================= RESPONSIVE BREAKPOINTS ================= */
+    
     @media (max-width: 1180px) {
       .act-label { display: none; }
     }
@@ -1378,7 +1383,7 @@
       .stats-strip { display: none; }
     }
 
-    /* ================= ULTRA-COMPACT MOBILE UI (<= 640px) ================= */
+    
     @media (max-width: 640px) {
       #appShell { padding: 4px 5px 14px; }
 
@@ -1508,7 +1513,7 @@
 </head>
 <body>
 
-  <!-- ================= LOCK SCREEN ================= -->
+  
   <div id="lockScreen">
     <div class="lock-card">
       <div class="lock-icon">
@@ -1518,16 +1523,25 @@
         </svg>
       </div>
 
-      <form id="unlockForm" autocomplete="off">
+      <div id="unlockBox">
         <div class="pin-input-wrap">
           <input
-            type="password"
+            type="tel"
             id="pinInput"
-            class="pin-input"
+            class="pin-input pin-masked"
             inputmode="numeric"
+            pattern="[0-9]*"
             maxlength="6"
             placeholder="••••••"
             autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="done"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
+            aria-label="Access Code"
             autofocus
           />
           <button type="button" id="togglePinVis" class="pin-toggle" title="Show/Hide Code">
@@ -1537,7 +1551,7 @@
             </svg>
           </button>
         </div>
-      </form>
+      </div>
       <button type="button" id="lockInstallBtn" class="lock-install-btn" title="Chrome में App की तरह इंस्टॉल करें">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1549,7 +1563,7 @@
     </div>
   </div>
 
-  <!-- ================= MAIN FULL-WIDTH DASHBOARD ================= -->
+  
   <div id="appShell">
     <header class="topbar">
       <div class="brand-group">
@@ -1727,7 +1741,7 @@
     </main>
   </div>
 
-  <!-- ================= FULL-SCREEN IN-APP VIEWER ================= -->
+  
   <div id="inAppViewer" aria-hidden="true">
     <div class="viewer-header">
       <div class="viewer-left">
@@ -1746,7 +1760,7 @@
     <div class="viewer-body" id="viewerBody"></div>
   </div>
 
-  <!-- ================= IN-PAGE MODAL DIALOG ================= -->
+  
   <div id="appModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-title" id="modalTitle">Confirm</div>
@@ -1759,13 +1773,13 @@
     </div>
   </div>
 
-  <!-- Reusable Hidden Native Print Iframe -->
+  
   <iframe id="nativePrintFrame"></iframe>
 
-  <!-- Mobile High-DPI Fallback Print Sheet -->
+  
   <div id="printSheet"></div>
 
-  <!-- Toast -->
+  
   <div id="toast"></div>
 
   <script type="module">
@@ -1780,7 +1794,6 @@
       onValue
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    // ================= 1. PWA SERVICE WORKER, INSTALL PROMPT & FULLSCREEN =================
     let deferredInstallPrompt = null;
     const isStandaloneApp = () =>
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -1830,7 +1843,6 @@
       resumeAutoLockAfterDialog(600);
     }
 
-    // ================= 2. FIREBASE CONFIG & CONSTANTS =================
     const firebaseConfig = {
       apiKey: "AIzaSyAj80eSr_YzSZF6NhIbFw4T9t82YAX38lk",
       authDomain: "public-data-22087.firebaseapp.com",
@@ -1857,7 +1869,6 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // Safe localStorage wrappers
     function lsGet(key, fallback = null) {
       try {
         const val = localStorage.getItem(key);
@@ -1879,7 +1890,6 @@
       return String(name || "").trim().toLowerCase() === "form";
     }
 
-    // ================= 3. APP STATE =================
     let isUnlocked = false;
     let activeVaultRoot = "";
     let isSystemDialogOpen = false;
@@ -1905,7 +1915,6 @@
     const thumbBackfillInProgress = new Set();
     let lastPrintBlobUrl = null;
 
-    // Active In-App Viewer State
     let viewerState = {
       isOpen: false,
       file: null,
@@ -1916,10 +1925,8 @@
       lastSavedAt: 0
     };
 
-    // ================= 4. DOM REFERENCES =================
     const lockScreen = document.getElementById("lockScreen");
     const appShell = document.getElementById("appShell");
-    const unlockForm = document.getElementById("unlockForm");
     const pinInput = document.getElementById("pinInput");
     const togglePinVis = document.getElementById("togglePinVis");
 
@@ -1975,7 +1982,6 @@
     const printSheet = document.getElementById("printSheet");
     const toastEl = document.getElementById("toast");
 
-    // ================= 5. MODAL HELPERS (REPLACES NATIVE PROMPT/CONFIRM) =================
     function showModalDialog({ title, message = "", input = false, defaultValue = "", confirmText = "OK", danger = false }) {
       return new Promise((resolve) => {
         modalTitle.textContent = title;
@@ -2008,17 +2014,49 @@
       });
     }
 
-    // ================= 6. UTILITIES =================
-    function getTodayPassword() {
-      const now = new Date();
-      const dd = String(now.getDate()).padStart(2, "0");
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const yy = String(now.getFullYear()).slice(-2);
-      return dd + mm + yy;
+    let _failCount = 0;
+    let _coolUntil = 0;
+
+    async function _h256(str) {
+      const buf = new TextEncoder().encode("cv#9x:" + str + ":v2");
+      if (window.crypto && window.crypto.subtle) {
+        const digest = await window.crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < buf.length; i++) {
+        h ^= buf[i];
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function _ctEq(a, b) {
+      if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      return diff === 0;
     }
 
     async function verifyAccessCode(code) {
-      return code === getTodayPassword();
+      if (Date.now() < _coolUntil) return false;
+      const t = new Date();
+      const p = [t.getDate(), t.getMonth() + 1, t.getFullYear() % 100]
+        .map(n => String(n).padStart(2, "0"))
+        .join("");
+      const [h1, h2] = await Promise.all([_h256(String(code)), _h256(p)]);
+      const ok = _ctEq(h1, h2);
+      if (ok) {
+        _failCount = 0;
+        _coolUntil = 0;
+      } else if (String(code).length >= 6) {
+        _failCount++;
+        if (_failCount >= 5) {
+          _coolUntil = Date.now() + 8000;
+          _failCount = 0;
+        }
+      }
+      return ok;
     }
 
     function showToast(msg, duration = 2400) {
@@ -2109,7 +2147,6 @@
       `;
     }
 
-    // ================= 7. THEME, VIEW MODE, BOX SIZE & AUTO-LOCK =================
     try { sessionStorage.removeItem("cv_unlocked"); } catch {}
     lsRemove("cv_unlocked");
 
@@ -2205,10 +2242,10 @@
     });
 
     togglePinVis.addEventListener("click", () => {
-      pinInput.type = pinInput.type === "password" ? "text" : "password";
+      pinInput.classList.toggle("pin-masked");
+      pinInput.focus();
     });
 
-    // ================= 8. BACKWARD & FORWARD NAVIGATION (HASH + POPSTATE ROUTER) =================
     let navDepth = 0;
 
     function buildHashForRoute(view, folder = "", fileId = "") {
@@ -2328,6 +2365,8 @@
       activeFolder = null;
       navDepth = 0;
       isSystemDialogOpen = false;
+      pinInput.value = "";
+      pinInput.classList.add("pin-masked");
       pinInput.classList.remove("wrong");
       lockScreen.style.display = "none";
       appShell.style.display = "block";
@@ -2354,6 +2393,7 @@
       appShell.style.display = "none";
       lockScreen.style.display = "flex";
       pinInput.value = "";
+      pinInput.classList.add("pin-masked");
       pinInput.classList.remove("wrong");
       setTimeout(() => pinInput.focus(), 50);
     }
@@ -2379,11 +2419,17 @@
       }
     }
 
-    pinInput.addEventListener("input", () => tryUnlock(false));
+    pinInput.addEventListener("input", () => {
+      const clean = pinInput.value.replace(/\D/g, "").slice(0, 6);
+      if (pinInput.value !== clean) pinInput.value = clean;
+      tryUnlock(false);
+    });
 
-    unlockForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      tryUnlock(true);
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        tryUnlock(true);
+      }
     });
 
     lockBtn.addEventListener("click", () => lockVault());
@@ -2421,7 +2467,6 @@
       if (isUnlocked) lockVault();
     });
 
-    // ================= 9. THUMBNAIL & PREVIEW GENERATORS =================
     async function generatePdfThumbnail(dataUrl) {
       if (!window.pdfjsLib) return "";
       try {
@@ -2498,18 +2543,15 @@
             }
           }
         } catch {
-          // skip silently
         }
       }
     }
 
-    // ================= 10. FIREBASE REALTIME SYNC =================
     function normalizeFolderList(rawList) {
       const cleaned = [];
       const seen = new Set();
       const hasGeneralFiles = allFiles.some(f => ((f.tag || "").trim().toLowerCase() === "general"));
 
-      // Always keep "Form" first
       cleaned.push(FORM_FOLDER_NAME);
       seen.add("form");
 
@@ -2517,9 +2559,7 @@
         const name = String(item || "").trim();
         if (!name) continue;
         const low = name.toLowerCase();
-        // Replace "General" with "Form" unless legacy files still exist in General
         if (low === "general" && !hasGeneralFiles) continue;
-        // Skip duplicate "Forms" if it has no files
         if (low === "forms" && !allFiles.some(f => ((f.tag || "").trim().toLowerCase() === "forms"))) continue;
         if (!seen.has(low)) {
           seen.add(low);
@@ -2597,7 +2637,6 @@
       document.getElementById("statSize").textContent = formatBytes(totalBytes);
     }
 
-    // ================= 11. SINGLE-BUTTON UPLOAD LOGIC =================
     function openFilePicker() {
       updateUploadAccept();
       pauseAutoLockForDialog(120000);
@@ -2758,7 +2797,6 @@
       }, 600);
     }
 
-    // ================= 12. FOLDERS & FILE GRID/LIST RENDERING =================
     typeFiltersEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-pill");
       if (!btn) return;
@@ -3313,7 +3351,6 @@
       }
     }
 
-    // ================= 13. FETCH CHUNKED FILE DATA =================
     async function fetchFileDataUrl(file) {
       if (dataCache.has(file.id)) return dataCache.get(file.id);
       if (!activeVaultRoot) throw new Error("Vault locked");
@@ -3326,7 +3363,6 @@
       return dataUrl;
     }
 
-    // ================= 14. FORM HTML CLOUD + LOCAL SYNC BRIDGE =================
     function setViewerSyncState(state, text) {
       viewerSyncBadge.className = "viewer-sync-badge " + state;
       viewerSyncBadge.textContent = text;
@@ -3359,7 +3395,6 @@
       }
 
       if (localData && localTs > cloudTs) {
-        // Push newer local data up to Firebase immediately
         try {
           await set(ref(db, `${activeVaultRoot}/formData/${fileId}`), localData);
         } catch {}
@@ -3413,7 +3448,6 @@
     syncTimer = setTimeout(function(){ sendToParent(false); }, 350);
   }
 
-  // Per-file isolated localStorage proxy synced to both local & CloudVault server
   var api = {
     getItem: function(k) {
       k = String(k);
@@ -3487,7 +3521,6 @@
     });
   } catch(e) {}
 
-  // Automatic DOM form field capture & restore
   function getFieldKey(el) {
     if (!el || !el.tagName) return null;
     var tag = el.tagName.toLowerCase();
@@ -3600,7 +3633,6 @@
       const { fileId, payload, immediate } = e.data;
       if (!fileId || !payload) return;
 
-      // Always save locally
       lsSet("cv_form_data_" + fileId, JSON.stringify(payload));
       viewerState.lastSavedAt = payload.updatedAt || Date.now();
 
@@ -3628,7 +3660,6 @@
       }
     });
 
-    // ================= 15. FULL-SCREEN IN-APP FILE VIEWER =================
     function closeViewer(fromRouteSync = false) {
       if (!viewerState.isOpen) return;
       if (viewerState.isFormSync) flushActiveFormIframe();
@@ -3752,7 +3783,6 @@
             htmlText = injectBridgeIntoHtml(htmlText, bridge);
             setViewerSyncState("synced", "☁️ Cloud Synced");
 
-            // Listen for remote updates from other devices
             if (unsubscribeFormCloud) unsubscribeFormCloud();
             unsubscribeFormCloud = onValue(ref(db, `${activeVaultRoot}/formData/${file.id}`), (snap) => {
               const val = snap.val();
@@ -3809,7 +3839,6 @@
       }
     }
 
-    // ================= 16. ORIGINAL QUALITY PRINT (PDF, IMAGE, TXT) =================
     async function printOriginalPdf(dataUrl, existingBlobUrl = null) {
       pauseAutoLockForDialog(120000);
       try {

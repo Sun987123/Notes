@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>File Viewer & Printer</title>
   <!-- PWA Meta Tags for Android & iOS Install -->
   <link rel="manifest" href="./manifest.json" />
@@ -43,6 +43,8 @@
       --img-soft: #e0f2fe;
       --html: #7c3aed;
       --html-soft: #ede9fe;
+      --txt: #0d9488;
+      --txt-soft: #ccfbf1;
       --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.12);
       --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18);
@@ -73,6 +75,8 @@
       --img-soft: rgba(2, 132, 199, 0.16);
       --html: #a78bfa;
       --html-soft: rgba(124, 58, 237, 0.16);
+      --txt: #2dd4bf;
+      --txt-soft: rgba(20, 184, 166, 0.16);
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
       --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -87,9 +91,31 @@
       font-size: 13px;
       line-height: 1.4;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
       transition: background 0.2s ease, color 0.2s ease;
     }
+
+    .lock-install-btn {
+      display: none;
+      margin: 14px auto 0;
+      width: 100%;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .lock-install-btn.show { display: inline-flex; }
 
     /* ================= LOCK SCREEN ================= */
     #lockScreen {
@@ -294,6 +320,7 @@
     .stat-chip.pdf span.num { color: var(--pdf); }
     .stat-chip.img span.num { color: var(--img); }
     .stat-chip.html span.num { color: var(--html); }
+    .stat-chip.txt span.num { color: var(--txt); }
 
     .header-actions {
       display: flex;
@@ -362,7 +389,7 @@
       font-size: 12px;
     }
 
-    /* Compact Control Bar (Single Upload Button) */
+    /* Compact Control Bar */
     .control-panel {
       width: 100%;
       background: var(--surface);
@@ -512,6 +539,7 @@
     .folder-bar {
       display: none;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -519,6 +547,14 @@
       padding: 6px 10px;
       margin-bottom: 8px;
       box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .folder-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .folder-bar-title {
@@ -528,6 +564,21 @@
       font-size: 13.5px;
       font-weight: 800;
       color: var(--text);
+      flex-wrap: wrap;
+    }
+
+    .form-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--html-soft);
+      color: var(--html);
+      border: 1px solid rgba(124, 58, 237, 0.28);
+      white-space: nowrap;
     }
 
     .folder-card {
@@ -547,6 +598,15 @@
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
       border-color: var(--primary);
+    }
+
+    .folder-card.is-form-folder {
+      border-color: rgba(124, 58, 237, 0.35);
+    }
+
+    .folder-card.is-form-folder .folder-icon-box {
+      background: var(--html-soft);
+      color: var(--html);
     }
 
     .folder-card-top {
@@ -776,7 +836,7 @@
       background: #fff;
     }
 
-    .html-mini-preview {
+    .html-mini-preview, .txt-mini-preview {
       width: 100%;
       height: 100%;
       background: #ffffff;
@@ -789,6 +849,11 @@
       gap: 2px;
     }
 
+    .txt-mini-preview {
+      background: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
     .html-mini-title {
       font-size: 11px;
       font-weight: 800;
@@ -798,14 +863,16 @@
       text-overflow: ellipsis;
     }
 
-    .html-mini-snippet {
+    .html-mini-snippet, .txt-mini-snippet {
       font-size: 9.5px;
-      line-height: 1.3;
+      line-height: 1.35;
       color: #475569;
       display: -webkit-box;
       -webkit-line-clamp: 4;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .thumb-loading-tag {
@@ -838,6 +905,7 @@
     .type-badge.pdf { background: rgba(255, 241, 242, 0.95); color: #e11d48; border: 1px solid rgba(225,29,72,0.32); }
     .type-badge.img { background: rgba(240, 249, 255, 0.95); color: #0284c7; border: 1px solid rgba(2,132,199,0.32); }
     .type-badge.html { background: rgba(245, 243, 255, 0.95); color: #7c3aed; border: 1px solid rgba(124,58,237,0.32); }
+    .type-badge.txt { background: rgba(240, 253, 250, 0.95); color: #0d9488; border: 1px solid rgba(13,148,136,0.32); }
 
     .tag-badge {
       position: absolute;
@@ -877,40 +945,72 @@
       font-size: 10.5px;
     }
 
-    /* Compact List View */
+    /* ================= CLEAN NAME-ONLY LIST VIEW (FOLDERS & FILES) ================= */
     .files-grid.list-view {
       grid-template-columns: 1fr;
-      gap: 5px;
+      gap: 4px;
+    }
+
+    .files-grid.list-view .folder-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      gap: 8px;
+      border-radius: 10px;
+    }
+
+    .files-grid.list-view .folder-card:hover {
+      transform: none;
+    }
+
+    .files-grid.list-view .folder-card-top {
+      order: 2;
+      flex-shrink: 0;
+    }
+
+    .files-grid.list-view .folder-icon-box,
+    .files-grid.list-view .folder-count-pill,
+    .files-grid.list-view .folder-meta {
+      display: none;
+    }
+
+    .files-grid.list-view .folder-name {
+      order: 1;
+      flex: 1;
+      font-size: 13.5px;
+      font-weight: 700;
     }
 
     .files-grid.list-view .file-card {
       flex-direction: row;
       align-items: center;
-      padding: 6px 8px;
+      justify-content: space-between;
+      padding: 7px 11px;
       gap: 8px;
+      border-radius: 10px;
     }
 
-    .files-grid.list-view .card-thumb {
-      width: 46px;
-      height: 40px;
-      flex-shrink: 0;
-      border-radius: 8px;
-      order: 1;
+    .files-grid.list-view .file-card:hover {
+      transform: none;
+    }
+
+    .files-grid.list-view .card-thumb,
+    .files-grid.list-view .file-meta {
+      display: none;
     }
 
     .files-grid.list-view .card-info {
       flex: 1;
-      order: 2;
+      min-width: 0;
     }
 
-    .files-grid.list-view .card-thumb .type-badge,
-    .files-grid.list-view .card-thumb .tag-badge,
-    .files-grid.list-view .html-mini-snippet { display: none; }
-
-    .files-grid.list-view .html-mini-preview { padding: 4px; justify-content: center; }
+    .files-grid.list-view .file-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
 
     .files-grid.list-view .card-actions {
-      order: 3;
       margin-top: 0;
       display: flex;
       flex-shrink: 0;
@@ -918,30 +1018,12 @@
     }
 
     .files-grid.list-view .card-actions .act-btn {
-      width: 30px;
-      height: 28px;
+      width: 28px;
+      height: 26px;
       padding: 0;
     }
 
     .files-grid.list-view .act-label { display: none; }
-
-    .files-grid.list-view .folder-card {
-      flex-direction: row;
-      align-items: center;
-      padding: 8px 10px;
-    }
-
-    .files-grid.list-view .folder-card-top {
-      flex-shrink: 0;
-    }
-
-    .files-grid.list-view .folder-name {
-      flex: 1;
-    }
-
-    .files-grid.list-view .folder-meta {
-      gap: 10px;
-    }
 
     .empty-state {
       grid-column: 1 / -1;
@@ -966,6 +1048,240 @@
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ================= FULL-SCREEN IN-APP FILE VIEWER (WITH BACK NAV & FORM SYNC) ================= */
+    #inAppViewer {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+    }
+
+    #inAppViewer.open {
+      display: flex;
+    }
+
+    .viewer-header {
+      height: 44px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .viewer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .viewer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-sync-badge {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .viewer-sync-badge.synced {
+      display: inline-flex;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(21, 128, 61, 0.25);
+    }
+
+    .viewer-sync-badge.saving {
+      display: inline-flex;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+    }
+
+    .viewer-sync-badge.offline {
+      display: inline-flex;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+
+    .viewer-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .viewer-body {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      overflow: auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewer-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #ffffff;
+      flex: 1;
+    }
+
+    .viewer-img-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: #0f172a;
+      overflow: auto;
+    }
+
+    .viewer-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .viewer-txt-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    .viewer-txt-pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .viewer-pdf-pages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: #1e293b;
+      min-height: 100%;
+    }
+
+    .viewer-pdf-pages canvas {
+      max-width: 100%;
+      height: auto !important;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      border-radius: 4px;
+    }
+
+    .viewer-loader {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text-muted);
+      padding: 24px;
+    }
+
+    /* ================= IN-PAGE MODAL DIALOG (NO NATIVE PROMPT/CONFIRM) ================= */
+    #appModal {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #appModal.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeScale 0.16s ease;
+    }
+
+    .modal-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .modal-msg {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      padding: 0 12px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .modal-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
 
     /* Toast Notification */
     #toast {
@@ -1043,6 +1359,15 @@
         object-fit: contain;
         display: block;
       }
+      #printSheet .print-txt {
+        padding: 20px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
     }
 
     /* ================= RESPONSIVE BREAKPOINTS ================= */
@@ -1115,13 +1440,13 @@
       .filter-pills {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         gap: 4px;
       }
       .tab-pill {
         height: 26px;
-        padding: 0 4px;
-        font-size: 10.5px;
+        padding: 0 3px;
+        font-size: 10px;
         text-align: center;
       }
 
@@ -1130,6 +1455,10 @@
       .files-grid.size-md { grid-template-columns: repeat(2, minmax(0, 1fr)); --thumb-h: 92px; --folder-pad: 9px; --folder-icon: 32px; }
       .files-grid.size-lg { grid-template-columns: 1fr; --thumb-h: 170px; --folder-pad: 12px; --folder-icon: 38px; }
       .files-grid.size-xl { grid-template-columns: 1fr; --thumb-h: 235px; --folder-pad: 14px; --folder-icon: 44px; }
+
+      .files-grid.list-view {
+        grid-template-columns: 1fr !important;
+      }
 
       .file-card {
         padding: 6px;
@@ -1162,10 +1491,14 @@
       }
       .act-label { display: none; }
 
-      .files-grid.list-view .file-card { padding: 5px 7px; gap: 7px; }
-      .files-grid.list-view .card-thumb { width: 40px; height: 36px; }
-      .files-grid.list-view .card-actions .act-btn { width: 26px; height: 26px; }
-      .files-grid.list-view .file-meta span:last-child { display: none; }
+      .files-grid.list-view .folder-card { padding: 8px 10px; }
+      .files-grid.list-view .file-card { padding: 6px 9px; gap: 6px; }
+      .files-grid.list-view .card-actions .act-btn { width: 25px; height: 25px; }
+
+      .viewer-header { height: 40px; padding: 0 6px; gap: 5px; }
+      .viewer-header .btn { height: 27px; padding: 0 8px; font-size: 10.5px; }
+      .viewer-title { font-size: 12px; }
+      .viewer-hide-xs { display: none; }
     }
 
     @media (max-width: 340px) {
@@ -1205,6 +1538,14 @@
           </button>
         </div>
       </form>
+      <button type="button" id="lockInstallBtn" class="lock-install-btn" title="Chrome में App की तरह इंस्टॉल करें">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Install App (Full Screen)
+      </button>
     </div>
   </div>
 
@@ -1234,10 +1575,24 @@
         <div class="stat-chip pdf">PDF: <span class="num" id="statPdf">0</span></div>
         <div class="stat-chip img">Images: <span class="num" id="statImg">0</span></div>
         <div class="stat-chip html">HTML: <span class="num" id="statHtml">0</span></div>
+        <div class="stat-chip txt">TXT: <span class="num" id="statTxt">0</span></div>
         <div class="stat-chip">Size: <span class="num" id="statSize">0 KB</span></div>
       </div>
 
       <div class="header-actions">
+        <button class="btn btn-primary" id="installAppBtn" style="display:none;" title="App की तरह इंस्टॉल करें (Full Screen)">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Install</span>
+        </button>
+        <button class="btn btn-icon" id="fullscreenBtn" title="Full Screen चालू / बंद करें">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>
         <button class="btn" id="boxSizeBtn" title="Box & Preview Size बदलें (S / M / L / XL)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polyline points="15 3 21 3 21 9"></polyline>
@@ -1277,9 +1632,9 @@
 
     <section class="control-panel">
       <div class="control-row">
-        <input type="file" id="fileInput" multiple accept=".pdf,application/pdf,image/*,.html,.htm,text/html" hidden />
+        <input type="file" id="fileInput" multiple accept=".html,.htm,text/html" hidden />
 
-        <button class="btn btn-primary" id="triggerUploadBtn" title="PDF, Image या HTML अपलोड करें (Max 15 MB)">
+        <button class="btn btn-primary" id="triggerUploadBtn" title="फाइल अपलोड करें (Max 15 MB)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="17 8 12 3 7 8"></polyline>
@@ -1289,10 +1644,9 @@
         </button>
 
         <select id="uploadTag" class="select-capsule" title="Folder चुनें">
-          <option value="General">General</option>
+          <option value="Form">Form</option>
           <option value="Documents">Documents</option>
           <option value="Notes">Notes</option>
-          <option value="Forms">Forms</option>
           <option value="Images">Images</option>
           <option value="Web/HTML">Web/HTML</option>
         </select>
@@ -1349,16 +1703,20 @@
           <button class="tab-pill" data-filter="pdf">PDF</button>
           <button class="tab-pill" data-filter="img">Images</button>
           <button class="tab-pill" data-filter="html">HTML</button>
+          <button class="tab-pill" data-filter="txt">TXT</button>
         </div>
       </div>
     </section>
 
     <div id="folderBar" class="folder-bar">
-      <button class="btn btn-sm" id="backToFoldersBtn">← Folders</button>
-      <div class="folder-bar-title">
-        <span id="activeFolderName">Folder</span>
-        <span id="activeFolderCount" class="status-pill">0 files</span>
+      <div class="folder-bar-left">
+        <button class="btn btn-sm" id="backToFoldersBtn">← Folders</button>
+        <div class="folder-bar-title">
+          <span id="activeFolderName">Folder</span>
+          <span id="activeFolderCount" class="status-pill">0 files</span>
+        </div>
       </div>
+      <span id="formFolderBadge" class="form-sync-pill" style="display:none;">HTML Only • Cloud Sync</span>
     </div>
 
     <main id="filesGrid" class="files-grid">
@@ -1367,6 +1725,38 @@
         <h3>Firebase से फाइलें लोड हो रही हैं...</h3>
       </div>
     </main>
+  </div>
+
+  <!-- ================= FULL-SCREEN IN-APP VIEWER ================= -->
+  <div id="inAppViewer" aria-hidden="true">
+    <div class="viewer-header">
+      <div class="viewer-left">
+        <button class="btn btn-sm" id="viewerBackBtn" title="वापस जाएं">← Back</button>
+        <span class="viewer-title" id="viewerTitle">File</span>
+        <span class="viewer-sync-badge" id="viewerSyncBadge">☁️ Synced</span>
+      </div>
+      <div class="viewer-actions">
+        <button class="btn btn-sm" id="viewerSyncBtn" style="display:none;" title="डेटा सर्वर पर अभी सेव करें">Sync</button>
+        <button class="btn btn-sm" id="viewerCopyBtn" style="display:none;" title="टेक्स्ट कॉपी करें">Copy</button>
+        <button class="btn btn-sm btn-primary" id="viewerPrintBtn" style="display:none;" title="प्रिंट करें">Print</button>
+        <button class="btn btn-sm btn-success" id="viewerDownloadBtn" title="डाउनलोड करें"><span class="viewer-hide-xs">Save</span><span style="display:inline;">↓</span></button>
+        <button class="btn btn-sm" id="viewerNewTabBtn" style="display:none;" title="नई टैब में खोलें">↗</button>
+      </div>
+    </div>
+    <div class="viewer-body" id="viewerBody"></div>
+  </div>
+
+  <!-- ================= IN-PAGE MODAL DIALOG ================= -->
+  <div id="appModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle">Confirm</div>
+      <div class="modal-msg" id="modalMsg"></div>
+      <input type="text" id="modalInput" class="modal-input" style="display:none;" />
+      <div class="modal-actions">
+        <button class="btn btn-sm" id="modalCancelBtn" type="button">Cancel</button>
+        <button class="btn btn-sm btn-primary" id="modalConfirmBtn" type="button">OK</button>
+      </div>
+    </div>
   </div>
 
   <!-- Reusable Hidden Native Print Iframe -->
@@ -1390,14 +1780,57 @@
       onValue
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    // ================= 1. PWA SERVICE WORKER =================
+    // ================= 1. PWA SERVICE WORKER, INSTALL PROMPT & FULLSCREEN =================
+    let deferredInstallPrompt = null;
+    const isStandaloneApp = () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.navigator.standalone === true;
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
       });
     }
 
-    // ================= 2. FIREBASE CONFIG & HIDDEN HASH VERIFICATION =================
+    function updateInstallButtonsUI() {
+      const topBtn = document.getElementById("installAppBtn");
+      const lockBtnEl = document.getElementById("lockInstallBtn");
+      const show = !!deferredInstallPrompt && !isStandaloneApp();
+      if (topBtn) topBtn.style.display = show ? "inline-flex" : "none";
+      if (lockBtnEl) lockBtnEl.classList.toggle("show", show);
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonsUI();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      updateInstallButtonsUI();
+      showToast("CloudVault App इंस्टॉल हो गया! ✓", 2800);
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast("Chrome मेनू (⋮) → Install App / Add to Home Screen चुनें", 3500);
+        return;
+      }
+      pauseAutoLockForDialog(30000);
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          deferredInstallPrompt = null;
+          updateInstallButtonsUI();
+        }
+      } catch {}
+      resumeAutoLockAfterDialog(600);
+    }
+
+    // ================= 2. FIREBASE CONFIG & CONSTANTS =================
     const firebaseConfig = {
       apiKey: "AIzaSyAj80eSr_YzSZF6NhIbFw4T9t82YAX38lk",
       authDomain: "public-data-22087.firebaseapp.com",
@@ -1408,9 +1841,9 @@
       appId: "1:413623000932:web:df67b891c0d755098ee471"
     };
 
-    // Stable Firebase root path (so daily changing date password never loses files)
     const STABLE_VAULT_ROOT = "cloudvault_data";
-    const DEFAULT_FOLDERS = ["General", "Documents", "Notes", "Forms", "Images", "Web/HTML"];
+    const FORM_FOLDER_NAME = "Form";
+    const DEFAULT_FOLDERS = [FORM_FOLDER_NAME, "Documents", "Notes", "Images", "Web/HTML"];
 
     const CHUNK_SIZE = 1400000;
     const MAX_FILE_BYTES = 15 * 1024 * 1024;
@@ -1424,7 +1857,29 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // ================= 3. APP STATE & RUNTIME VAULT PATH =================
+    // Safe localStorage wrappers
+    function lsGet(key, fallback = null) {
+      try {
+        const val = localStorage.getItem(key);
+        return val === null ? fallback : val;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function lsSet(key, val) {
+      try { localStorage.setItem(key, val); } catch {}
+    }
+
+    function lsRemove(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+
+    function isFormFolder(name) {
+      return String(name || "").trim().toLowerCase() === "form";
+    }
+
+    // ================= 3. APP STATE =================
     let isUnlocked = false;
     let activeVaultRoot = "";
     let isSystemDialogOpen = false;
@@ -1434,18 +1889,32 @@
     let vaultFolders = [...DEFAULT_FOLDERS];
     let activeFolder = null;
     let currentFilter = "all";
-    let isListView = false;
+    let isListView = lsGet("cv_view_mode", "grid") === "list";
     let isEditMode = false;
+
     const BOX_SIZES = ["sm", "md", "lg", "xl"];
     const BOX_SIZE_LABELS = { sm: "S", md: "M", lg: "L", xl: "XL" };
-    let currentBoxSize = localStorage.getItem("cv_box_size");
+    let currentBoxSize = lsGet("cv_box_size", "md");
     if (!BOX_SIZES.includes(currentBoxSize)) currentBoxSize = "md";
+
     const htmlThumbLoading = new Set();
     let unsubscribeMeta = null;
     let unsubscribeFolders = null;
+    let unsubscribeFormCloud = null;
     const dataCache = new Map();
     const thumbBackfillInProgress = new Set();
     let lastPrintBlobUrl = null;
+
+    // Active In-App Viewer State
+    let viewerState = {
+      isOpen: false,
+      file: null,
+      dataUrl: null,
+      blobUrl: null,
+      textContent: "",
+      isFormSync: false,
+      lastSavedAt: 0
+    };
 
     // ================= 4. DOM REFERENCES =================
     const lockScreen = document.getElementById("lockScreen");
@@ -1472,6 +1941,7 @@
     const backToFoldersBtn = document.getElementById("backToFoldersBtn");
     const activeFolderName = document.getElementById("activeFolderName");
     const activeFolderCount = document.getElementById("activeFolderCount");
+    const formFolderBadge = document.getElementById("formFolderBadge");
     const typeFiltersEl = document.getElementById("typeFilters");
 
     const searchInput = document.getElementById("searchInput");
@@ -1483,12 +1953,62 @@
     const themeToggle = document.getElementById("themeToggle");
     const lockBtn = document.getElementById("lockBtn");
 
+    const inAppViewer = document.getElementById("inAppViewer");
+    const viewerBackBtn = document.getElementById("viewerBackBtn");
+    const viewerTitle = document.getElementById("viewerTitle");
+    const viewerSyncBadge = document.getElementById("viewerSyncBadge");
+    const viewerSyncBtn = document.getElementById("viewerSyncBtn");
+    const viewerCopyBtn = document.getElementById("viewerCopyBtn");
+    const viewerPrintBtn = document.getElementById("viewerPrintBtn");
+    const viewerDownloadBtn = document.getElementById("viewerDownloadBtn");
+    const viewerNewTabBtn = document.getElementById("viewerNewTabBtn");
+    const viewerBody = document.getElementById("viewerBody");
+
+    const appModal = document.getElementById("appModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMsg = document.getElementById("modalMsg");
+    const modalInput = document.getElementById("modalInput");
+    const modalCancelBtn = document.getElementById("modalCancelBtn");
+    const modalConfirmBtn = document.getElementById("modalConfirmBtn");
+
     const nativePrintFrame = document.getElementById("nativePrintFrame");
     const printSheet = document.getElementById("printSheet");
     const toastEl = document.getElementById("toast");
 
-    // ================= 5. HASHING & UTILITIES =================
-    // Daily Auto-Password based on present date (DDMMYY, e.g. 01.01.2027 -> 010127)
+    // ================= 5. MODAL HELPERS (REPLACES NATIVE PROMPT/CONFIRM) =================
+    function showModalDialog({ title, message = "", input = false, defaultValue = "", confirmText = "OK", danger = false }) {
+      return new Promise((resolve) => {
+        modalTitle.textContent = title;
+        modalMsg.textContent = message;
+        modalMsg.style.display = message ? "block" : "none";
+        modalInput.style.display = input ? "block" : "none";
+        modalInput.value = defaultValue;
+        modalConfirmBtn.textContent = confirmText;
+        modalConfirmBtn.className = "btn btn-sm " + (danger ? "btn-danger" : "btn-primary");
+        appModal.classList.add("open");
+
+        const cleanup = (val) => {
+          appModal.classList.remove("open");
+          modalConfirmBtn.onclick = null;
+          modalCancelBtn.onclick = null;
+          modalInput.onkeydown = null;
+          appModal.onclick = null;
+          resolve(val);
+        };
+
+        modalConfirmBtn.onclick = () => cleanup(input ? modalInput.value : true);
+        modalCancelBtn.onclick = () => cleanup(input ? null : false);
+        appModal.onclick = (e) => { if (e.target === appModal) cleanup(input ? null : false); };
+        modalInput.onkeydown = (e) => {
+          if (e.key === "Enter") { e.preventDefault(); cleanup(modalInput.value); }
+          else if (e.key === "Escape") { e.preventDefault(); cleanup(null); }
+        };
+
+        if (input) setTimeout(() => { modalInput.focus(); modalInput.select(); }, 30);
+      });
+    }
+
+    // ================= 6. UTILITIES =================
     function getTodayPassword() {
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, "0");
@@ -1539,12 +2059,13 @@
       const lower = fileName.toLowerCase();
       if (mime === "application/pdf" || lower.endsWith(".pdf")) return "pdf";
       if (mime === "text/html" || lower.endsWith(".html") || lower.endsWith(".htm")) return "html";
+      if (mime === "text/plain" || /\.(txt|text|log|md|csv)$/i.test(lower)) return "txt";
       if (mime.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(lower)) return "img";
       return null;
     }
 
     function escapeHtml(str = "") {
-      return str.replace(/[&<>"']/g, m => ({
+      return String(str).replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       })[m]);
     }
@@ -1571,6 +2092,10 @@
       return bytes;
     }
 
+    function decodeDataUrlText(dataUrl) {
+      return new TextDecoder("utf-8").decode(dataUrlToUint8Array(dataUrl));
+    }
+
     function setConnectionState(state, text) {
       connStatus.className = "status-pill " + state;
       connText.textContent = text;
@@ -1584,14 +2109,14 @@
       `;
     }
 
-    // ================= 6. THEME & STRICT AUTO-LOCK SECURITY =================
-    sessionStorage.removeItem("cv_unlocked");
-    localStorage.removeItem("cv_unlocked");
+    // ================= 7. THEME, VIEW MODE, BOX SIZE & AUTO-LOCK =================
+    try { sessionStorage.removeItem("cv_unlocked"); } catch {}
+    lsRemove("cv_unlocked");
 
-    const savedTheme = localStorage.getItem("cv_theme");
+    const savedTheme = lsGet("cv_theme");
     if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
 
-    const savedSort = localStorage.getItem("cv_sort");
+    const savedSort = lsGet("cv_sort");
     if (savedSort && Array.from(sortSelect.options).some(opt => opt.value === savedSort)) {
       sortSelect.value = savedSort;
     }
@@ -1601,8 +2126,18 @@
       BOX_SIZES.forEach(s => filesGrid.classList.remove("size-" + s));
       filesGrid.classList.add("size-" + currentBoxSize);
       boxSizeLbl.textContent = BOX_SIZE_LABELS[currentBoxSize];
-      localStorage.setItem("cv_box_size", currentBoxSize);
+      lsSet("cv_box_size", currentBoxSize);
       requestAnimationFrame(scaleHtmlThumbIframes);
+    }
+
+    function applyViewMode(listMode, savePref = true) {
+      isListView = !!listMode;
+      filesGrid.classList.toggle("list-view", isListView);
+      if (savePref) lsSet("cv_view_mode", isListView ? "list" : "grid");
+      viewModeBtn.innerHTML = isListView
+        ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg> List`
+        : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> Grid`;
+      if (!isListView) requestAnimationFrame(scaleHtmlThumbIframes);
     }
 
     function setEditMode(enabled) {
@@ -1611,7 +2146,22 @@
       editModeBtn.classList.toggle("active-toggle", isEditMode);
     }
 
+    function updateUploadAccept() {
+      const target = uploadTag.value || FORM_FOLDER_NAME;
+      if (isFormFolder(target)) {
+        fileInput.accept = ".html,.htm,text/html";
+        triggerUploadBtn.title = "Form फोल्डर में केवल HTML फाइल अपलोड करें (Max 15 MB)";
+      } else {
+        fileInput.accept = ".pdf,application/pdf,image/*,.html,.htm,text/html,.txt,text/plain,.md,.csv,.log";
+        triggerUploadBtn.title = "PDF, Image, HTML या Text फाइल अपलोड करें (Max 15 MB)";
+      }
+    }
+
     applyBoxSize(currentBoxSize);
+    applyViewMode(isListView, false);
+    updateUploadAccept();
+
+    uploadTag.addEventListener("change", updateUploadAccept);
 
     boxSizeBtn.addEventListener("click", () => {
       const nextIdx = (BOX_SIZES.indexOf(currentBoxSize) + 1) % BOX_SIZES.length;
@@ -1626,34 +2176,174 @@
 
     window.addEventListener("resize", () => requestAnimationFrame(scaleHtmlThumbIframes));
 
+    const installAppBtn = document.getElementById("installAppBtn");
+    const lockInstallBtn = document.getElementById("lockInstallBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+    if (installAppBtn) installAppBtn.addEventListener("click", triggerPwaInstall);
+    if (lockInstallBtn) lockInstallBtn.addEventListener("click", triggerPwaInstall);
+    if (fullscreenBtn) {
+      if (isStandaloneApp()) fullscreenBtn.style.display = "none";
+      fullscreenBtn.addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch {
+          showToast("Full screen इस ब्राउज़र में सपोर्ट नहीं है");
+        }
+      });
+    }
+    updateInstallButtonsUI();
+
     themeToggle.addEventListener("click", () => {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
-      localStorage.setItem("cv_theme", isDark ? "light" : "dark");
+      lsSet("cv_theme", isDark ? "light" : "dark");
     });
 
     togglePinVis.addEventListener("click", () => {
       pinInput.type = pinInput.type === "password" ? "text" : "password";
     });
 
+    // ================= 8. BACKWARD & FORWARD NAVIGATION (HASH + POPSTATE ROUTER) =================
+    let navDepth = 0;
+
+    function buildHashForRoute(view, folder = "", fileId = "") {
+      if (view === "viewer" && fileId) {
+        return "#viewer=" + encodeURIComponent(folder || "") + "|" + encodeURIComponent(fileId);
+      }
+      if (view === "folder" && folder) {
+        return "#folder=" + encodeURIComponent(folder);
+      }
+      return "#folders";
+    }
+
+    function parseRouteFromHash(hashStr = window.location.hash) {
+      const h = String(hashStr || "");
+      if (h.startsWith("#viewer=")) {
+        const rest = h.slice(8);
+        const sep = rest.indexOf("|");
+        if (sep !== -1) {
+          return {
+            cvView: "viewer",
+            folder: decodeURIComponent(rest.slice(0, sep)) || null,
+            fileId: decodeURIComponent(rest.slice(sep + 1)) || null
+          };
+        }
+      }
+      if (h.startsWith("#folder=")) {
+        const fname = decodeURIComponent(h.slice(8));
+        if (fname) return { cvView: "folder", folder: fname };
+      }
+      return { cvView: "folders", folder: null, fileId: null };
+    }
+
+    function pushNavRoute(view, folder = "", fileId = "") {
+      const targetHash = buildHashForRoute(view, folder, fileId);
+      if (window.location.hash === targetHash) return;
+      navDepth++;
+      try {
+        window.location.hash = targetHash;
+      } catch {
+        try {
+          window.history.pushState({ cvView: view, folder, fileId }, "", targetHash);
+        } catch {}
+      }
+    }
+
+    function replaceNavRoute(view, folder = "", fileId = "") {
+      const targetHash = buildHashForRoute(view, folder, fileId);
+      try {
+        window.history.replaceState({ cvView: view, folder, fileId }, "", targetHash);
+      } catch {
+        try { window.location.hash = targetHash; } catch {}
+      }
+    }
+
+    function resetToFoldersUI() {
+      activeFolder = null;
+      currentFilter = "all";
+      if (searchInput.value) searchInput.value = "";
+      document.querySelectorAll(".tab-pill").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+      renderFiles();
+    }
+
+    function syncRouteFromHash() {
+      if (!isUnlocked) return;
+      const route = parseRouteFromHash(window.location.hash);
+
+      if (route.cvView === "viewer" && route.fileId) {
+        if (viewerState.isOpen && viewerState.file?.id === route.fileId) return;
+        const f = allFiles.find(x => x.id === route.fileId);
+        if (f) openViewer(f, true);
+        return;
+      }
+
+      if (viewerState.isOpen) {
+        closeViewer(true);
+      }
+
+      if (route.cvView === "folder" && route.folder) {
+        if (activeFolder !== route.folder) {
+          activeFolder = route.folder;
+          currentFilter = "all";
+          document.querySelectorAll(".tab-pill").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+          if (Array.from(uploadTag.options).some(opt => opt.value === activeFolder)) {
+            uploadTag.value = activeFolder;
+            updateUploadAccept();
+          }
+          renderFiles();
+        }
+      } else {
+        if (activeFolder !== null || searchInput.value.trim()) {
+          resetToFoldersUI();
+        }
+      }
+    }
+
+    window.addEventListener("hashchange", syncRouteFromHash);
+    window.addEventListener("popstate", syncRouteFromHash);
+
+    window.addEventListener("keydown", (e) => {
+      if (!isUnlocked || e.key !== "Escape") return;
+      if (appModal.classList.contains("open")) {
+        modalCancelBtn.click();
+        return;
+      }
+      if (viewerState.isOpen) {
+        closeViewer(false);
+        return;
+      }
+      if (activeFolder && document.activeElement?.tagName !== "INPUT") {
+        backToFoldersBtn.click();
+      }
+    });
+
     function unlockVault() {
       isUnlocked = true;
       activeVaultRoot = STABLE_VAULT_ROOT;
       activeFolder = null;
+      navDepth = 0;
       isSystemDialogOpen = false;
       pinInput.classList.remove("wrong");
       lockScreen.style.display = "none";
       appShell.style.display = "block";
+      replaceNavRoute("folders");
       connectFirebase();
     }
 
     function lockVault() {
+      if (viewerState.isOpen) closeViewer(true);
       isUnlocked = false;
       activeVaultRoot = "";
       activeFolder = null;
       isSystemDialogOpen = false;
       if (unsubscribeMeta) { unsubscribeMeta(); unsubscribeMeta = null; }
       if (unsubscribeFolders) { unsubscribeFolders(); unsubscribeFolders = null; }
+      if (unsubscribeFormCloud) { unsubscribeFormCloud(); unsubscribeFormCloud = null; }
       setEditMode(false);
       allFiles = [];
       vaultFolders = [...DEFAULT_FOLDERS];
@@ -1677,7 +2367,7 @@
       const ok = await verifyAccessCode(entered);
       if (seq !== checkSeq || isUnlocked) return;
       if (ok) {
-        unlockVault(entered);
+        unlockVault();
       } else if (fromSubmit || entered.length >= 6) {
         pinInput.classList.add("wrong");
         setTimeout(() => {
@@ -1700,6 +2390,7 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && isUnlocked && !isSystemDialogOpen) {
+        if (viewerState.isOpen && viewerState.isFormSync) flushActiveFormIframe();
         lockVault();
       }
     });
@@ -1711,6 +2402,7 @@
         const activeTag = document.activeElement?.tagName;
         if (activeTag === "IFRAME") return;
         if (!document.hasFocus()) {
+          if (viewerState.isOpen && viewerState.isFormSync) flushActiveFormIframe();
           lockVault();
         }
       }, 90);
@@ -1725,10 +2417,11 @@
     });
 
     window.addEventListener("pagehide", () => {
+      if (viewerState.isOpen && viewerState.isFormSync) flushActiveFormIframe();
       if (isUnlocked) lockVault();
     });
 
-    // ================= 7. THUMBNAIL GENERATORS =================
+    // ================= 9. THUMBNAIL & PREVIEW GENERATORS =================
     async function generatePdfThumbnail(dataUrl) {
       if (!window.pdfjsLib) return "";
       try {
@@ -1754,7 +2447,7 @@
 
     function extractHtmlPreview(dataUrl, fallbackName = "HTML Page") {
       try {
-        const htmlText = new TextDecoder("utf-8").decode(dataUrlToUint8Array(dataUrl));
+        const htmlText = decodeDataUrlText(dataUrl);
         const parser = new DOMParser();
         const doc = parser.parseFromString(htmlText, "text/html");
         const title = (doc.querySelector("title")?.textContent || doc.querySelector("h1,h2")?.textContent || fallbackName).trim().slice(0, 60);
@@ -1766,12 +2459,22 @@
       }
     }
 
+    function extractTxtPreview(dataUrl) {
+      try {
+        const txt = decodeDataUrlText(dataUrl).trim();
+        return txt.slice(0, 220) || "Empty text file";
+      } catch {
+        return "Text Document";
+      }
+    }
+
     async function backfillMissingThumbnails(files) {
       for (const file of files) {
         if (!isUnlocked || !activeVaultRoot) return;
         const needsPdfThumb = file.kind === "pdf" && !file.thumb;
         const needsHtmlPreview = file.kind === "html" && !file.htmlTitle;
-        if (!needsPdfThumb && !needsHtmlPreview) continue;
+        const needsTxtPreview = file.kind === "txt" && !file.txtSnippet;
+        if (!needsPdfThumb && !needsHtmlPreview && !needsTxtPreview) continue;
         if (thumbBackfillInProgress.has(file.id)) continue;
 
         thumbBackfillInProgress.add(file.id);
@@ -1788,6 +2491,11 @@
             if (isUnlocked && activeVaultRoot) {
               await update(ref(db, `${activeVaultRoot}/meta/${file.id}`), preview);
             }
+          } else if (needsTxtPreview) {
+            const txtSnippet = extractTxtPreview(dataUrl);
+            if (isUnlocked && activeVaultRoot) {
+              await update(ref(db, `${activeVaultRoot}/meta/${file.id}`), { txtSnippet });
+            }
           }
         } catch {
           // skip silently
@@ -1795,7 +2503,32 @@
       }
     }
 
-    // ================= 8. FIREBASE REALTIME SYNC =================
+    // ================= 10. FIREBASE REALTIME SYNC =================
+    function normalizeFolderList(rawList) {
+      const cleaned = [];
+      const seen = new Set();
+      const hasGeneralFiles = allFiles.some(f => ((f.tag || "").trim().toLowerCase() === "general"));
+
+      // Always keep "Form" first
+      cleaned.push(FORM_FOLDER_NAME);
+      seen.add("form");
+
+      for (const item of rawList) {
+        const name = String(item || "").trim();
+        if (!name) continue;
+        const low = name.toLowerCase();
+        // Replace "General" with "Form" unless legacy files still exist in General
+        if (low === "general" && !hasGeneralFiles) continue;
+        // Skip duplicate "Forms" if it has no files
+        if (low === "forms" && !allFiles.some(f => ((f.tag || "").trim().toLowerCase() === "forms"))) continue;
+        if (!seen.has(low)) {
+          seen.add(low);
+          cleaned.push(name);
+        }
+      }
+      return cleaned;
+    }
+
     function connectFirebase() {
       if (!activeVaultRoot) return;
       setConnectionState("", "Syncing...");
@@ -1809,18 +2542,17 @@
         (snap) => {
           if (!isUnlocked) return;
           const val = snap.val();
+          let raw = [];
           if (val === null || val === undefined) {
-            vaultFolders = [...DEFAULT_FOLDERS];
+            raw = [...DEFAULT_FOLDERS];
           } else if (val && typeof val === "object" && !Array.isArray(val) && "initialized" in val) {
-            const rawList = Array.isArray(val.list) ? val.list : (val.list ? Object.values(val.list) : []);
-            vaultFolders = rawList.map(v => String(v || "").trim()).filter(Boolean);
+            raw = Array.isArray(val.list) ? val.list : (val.list ? Object.values(val.list) : []);
           } else if (Array.isArray(val)) {
-            vaultFolders = val.map(v => String(v || "").trim()).filter(Boolean);
+            raw = val;
           } else if (typeof val === "object") {
-            vaultFolders = Object.values(val).map(v => String(v || "").trim()).filter(Boolean);
-          } else {
-            vaultFolders = [];
+            raw = Object.values(val);
           }
+          vaultFolders = normalizeFolderList(raw);
           syncFolderDropdown();
           renderFiles();
         },
@@ -1849,22 +2581,25 @@
     }
 
     function updateStats() {
-      let pdf = 0, img = 0, html = 0, totalBytes = 0;
+      let pdf = 0, img = 0, html = 0, txt = 0, totalBytes = 0;
       for (const f of allFiles) {
         if (f.kind === "pdf") pdf++;
         else if (f.kind === "img") img++;
         else if (f.kind === "html") html++;
+        else if (f.kind === "txt") txt++;
         totalBytes += Number(f.size || 0);
       }
       document.getElementById("statTotal").textContent = allFiles.length;
       document.getElementById("statPdf").textContent = pdf;
       document.getElementById("statImg").textContent = img;
       document.getElementById("statHtml").textContent = html;
+      document.getElementById("statTxt").textContent = txt;
       document.getElementById("statSize").textContent = formatBytes(totalBytes);
     }
 
-    // ================= 9. SINGLE-BUTTON UPLOAD LOGIC (ORIGINAL QUALITY, NO COMPRESS) =================
+    // ================= 11. SINGLE-BUTTON UPLOAD LOGIC =================
     function openFilePicker() {
+      updateUploadAccept();
       pauseAutoLockForDialog(120000);
       fileInput.click();
     }
@@ -1923,13 +2658,21 @@
     async function handleUploadQueue(fileList) {
       if (!activeVaultRoot) return;
       const files = Array.from(fileList);
+      const targetFolder = uploadTag.value || activeFolder || FORM_FOLDER_NAME;
+      const onlyHtmlAllowed = isFormFolder(targetFolder);
+
       uploadProgressWrap.style.display = "block";
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         const kind = detectKind(file.name, file.type);
+
+        if (onlyHtmlAllowed && kind !== "html") {
+          showToast(`Form फोल्डर में केवल HTML फाइल ही अपलोड हो सकती है! (${file.name})`, 3200);
+          continue;
+        }
         if (!kind) {
-          showToast(`Unsupported: ${file.name} (PDF, Image, HTML)`);
+          showToast(`Unsupported: ${file.name} (PDF, Image, HTML, TXT)`);
           continue;
         }
         if (file.size > MAX_FILE_BYTES) {
@@ -1946,6 +2689,7 @@
           let thumb = "";
           let htmlTitle = "";
           let htmlSnippet = "";
+          let txtSnippet = "";
           const finalSize = file.size;
 
           if (kind === "img" && !file.type.includes("svg") && !file.type.includes("gif")) {
@@ -1959,6 +2703,8 @@
             const p = extractHtmlPreview(dataUrl, file.name);
             htmlTitle = p.htmlTitle;
             htmlSnippet = p.htmlSnippet;
+          } else if (kind === "txt") {
+            txtSnippet = extractTxtPreview(dataUrl);
           }
 
           uploadProgressLabel.textContent = `Uploading (${i + 1}/${files.length}): ${file.name}`;
@@ -1973,18 +2719,24 @@
             uploadProgressBar.style.width = pct + "%";
           }
 
+          const mimeFallback =
+            kind === "pdf" ? "application/pdf" :
+            kind === "html" ? "text/html" :
+            kind === "txt" ? "text/plain" : "image/jpeg";
+
           const metaObj = {
             id: fileId,
             name: file.name,
             kind,
-            mime: file.type || (kind === "pdf" ? "application/pdf" : kind === "html" ? "text/html" : "image/jpeg"),
+            mime: file.type || mimeFallback,
             size: finalSize,
-            tag: uploadTag.value || "General",
+            tag: targetFolder,
             createdAt: Date.now(),
             chunksCount: totalChunks,
             thumb,
             htmlTitle,
-            htmlSnippet
+            htmlSnippet,
+            txtSnippet
           };
 
           await set(ref(db, `${activeVaultRoot}/meta/${fileId}`), metaObj);
@@ -2006,7 +2758,7 @@
       }, 600);
     }
 
-    // ================= 10. FOLDERS-FIRST & FILE GRID RENDERING =================
+    // ================= 12. FOLDERS & FILE GRID/LIST RENDERING =================
     typeFiltersEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-pill");
       if (!btn) return;
@@ -2017,20 +2769,24 @@
     });
 
     backToFoldersBtn.addEventListener("click", () => {
-      activeFolder = null;
-      currentFilter = "all";
-      document.querySelectorAll(".tab-pill").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
-      renderFiles();
+      resetToFoldersUI();
+      if (navDepth > 0 && window.location.hash.startsWith("#folder=")) {
+        navDepth = Math.max(0, navDepth - 1);
+        window.history.back();
+      } else {
+        replaceNavRoute("folders");
+      }
     });
 
     function syncFolderDropdown() {
       const prev = uploadTag.value;
       if (!vaultFolders.length) {
-        uploadTag.innerHTML = `<option value="General">General</option>`;
+        uploadTag.innerHTML = `<option value="${FORM_FOLDER_NAME}">${FORM_FOLDER_NAME}</option>`;
+        updateUploadAccept();
         return;
       }
       uploadTag.innerHTML = vaultFolders
-        .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+        .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}${isFormFolder(name) ? " (HTML)" : ""}</option>`)
         .join("");
       if (activeFolder && vaultFolders.includes(activeFolder)) {
         uploadTag.value = activeFolder;
@@ -2039,6 +2795,7 @@
       } else {
         uploadTag.value = vaultFolders[0];
       }
+      updateUploadAccept();
     }
 
     async function saveFoldersList(list) {
@@ -2050,9 +2807,12 @@
 
     async function addNewFolder() {
       if (!activeVaultRoot) return;
-      pauseAutoLockForDialog(30000);
-      const raw = prompt("नए फोल्डर का नाम लिखें:");
-      resumeAutoLockAfterDialog(300);
+      const raw = await showModalDialog({
+        title: "नया फोल्डर बनाएं",
+        message: "नए फोल्डर का नाम लिखें:",
+        input: true,
+        confirmText: "Create"
+      });
       if (!raw || !raw.trim()) return;
       const name = raw.trim().slice(0, 40);
       if (vaultFolders.some(f => f.toLowerCase() === name.toLowerCase())) {
@@ -2065,6 +2825,7 @@
         vaultFolders = updated;
         syncFolderDropdown();
         uploadTag.value = name;
+        updateUploadAccept();
         renderFiles();
         showToast(`नया फोल्डर बन गया: ${name}`);
       } catch {
@@ -2074,9 +2835,17 @@
 
     async function renameFolder(oldName) {
       if (!activeVaultRoot) return;
-      pauseAutoLockForDialog(30000);
-      const raw = prompt(`"${oldName}" फोल्डर का नया नाम लिखें:`, oldName);
-      resumeAutoLockAfterDialog(300);
+      if (isFormFolder(oldName)) {
+        showToast("Form फोल्डर का नाम नहीं बदला जा सकता");
+        return;
+      }
+      const raw = await showModalDialog({
+        title: "फोल्डर का नाम बदलें",
+        message: `"${oldName}" के लिए नया नाम लिखें:`,
+        input: true,
+        defaultValue: oldName,
+        confirmText: "Save"
+      });
       if (!raw || !raw.trim() || raw.trim() === oldName) return;
       const newName = raw.trim().slice(0, 40);
       if (vaultFolders.some(f => f.toLowerCase() === newName.toLowerCase())) {
@@ -2085,7 +2854,7 @@
       }
 
       try {
-        const filesInFolder = allFiles.filter(f => ((f.tag || "General").trim() || "General") === oldName);
+        const filesInFolder = allFiles.filter(f => ((f.tag || FORM_FOLDER_NAME).trim() || FORM_FOLDER_NAME) === oldName);
         for (const f of filesInFolder) {
           await update(ref(db, `${activeVaultRoot}/meta/${f.id}`), { tag: newName });
         }
@@ -2104,19 +2873,28 @@
 
     async function deleteFolder(folderName) {
       if (!activeVaultRoot) return;
-      const filesInFolder = allFiles.filter(f => ((f.tag || "General").trim() || "General") === folderName);
-      pauseAutoLockForDialog(30000);
+      if (isFormFolder(folderName)) {
+        showToast("Form फोल्डर को डिलीट नहीं किया जा सकता");
+        return;
+      }
+      const filesInFolder = allFiles.filter(f => ((f.tag || FORM_FOLDER_NAME).trim() || FORM_FOLDER_NAME) === folderName);
       const msg = filesInFolder.length
         ? `फोल्डर "${folderName}" में ${filesInFolder.length} फाइलें हैं। क्या आप इस फोल्डर और इसकी सभी ${filesInFolder.length} फाइलों को हमेशा के लिए डिलीट करना चाहते हैं?`
         : `क्या आप "${folderName}" फोल्डर को हमेशा के लिए डिलीट करना चाहते हैं?`;
-      const ok = confirm(msg);
-      resumeAutoLockAfterDialog(300);
+      const ok = await showModalDialog({
+        title: "फोल्डर डिलीट करें",
+        message: msg,
+        confirmText: "Delete",
+        danger: true
+      });
       if (!ok) return;
 
       try {
         for (const f of filesInFolder) {
           await remove(ref(db, `${activeVaultRoot}/meta/${f.id}`));
           await remove(ref(db, `${activeVaultRoot}/chunks/${f.id}`));
+          await remove(ref(db, `${activeVaultRoot}/formData/${f.id}`));
+          lsRemove("cv_form_data_" + f.id);
           dataCache.delete(f.id);
         }
         const updated = vaultFolders.filter(f => f !== folderName);
@@ -2134,16 +2912,13 @@
     addFolderBtn.addEventListener("click", addNewFolder);
     searchInput.addEventListener("input", renderFiles);
     sortSelect.addEventListener("change", () => {
-      localStorage.setItem("cv_sort", sortSelect.value);
+      lsSet("cv_sort", sortSelect.value);
       renderFiles();
     });
 
     viewModeBtn.addEventListener("click", () => {
-      isListView = !isListView;
-      filesGrid.classList.toggle("list-view", isListView);
-      viewModeBtn.innerHTML = isListView
-        ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg> List`
-        : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> Grid`;
+      applyViewMode(!isListView, true);
+      showToast(isListView ? "List View सेव हो गया (Default)" : "Grid View सेव हो गया (Default)");
     });
 
     function getThumbHtml(file) {
@@ -2159,6 +2934,12 @@
             </div>
           </div>`;
       }
+      if (file.kind === "txt") {
+        return `
+          <div class="txt-mini-preview">
+            <div class="txt-mini-snippet">${escapeHtml(file.txtSnippet || "Text Document")}</div>
+          </div>`;
+      }
       if (file.kind === "pdf") {
         return `
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--pdf)" stroke-width="1.7">
@@ -2168,11 +2949,6 @@
           </svg>
           <span class="thumb-loading-tag">Preview...</span>`;
       }
-      if (file.kind === "html") {
-        return `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--html)" stroke-width="1.7">
-          <polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>
-        </svg>`;
-      }
       return `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--img)" stroke-width="1.7">
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
         <circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>
@@ -2180,6 +2956,7 @@
     }
 
     function scaleHtmlThumbIframes() {
+      if (isListView) return;
       document.querySelectorAll(".html-thumb-stage").forEach(stage => {
         const iframe = stage.querySelector(".html-thumb-iframe");
         if (!iframe) return;
@@ -2190,6 +2967,7 @@
     }
 
     async function hydrateHtmlThumbnails() {
+      if (isListView) return;
       const stages = document.querySelectorAll(".html-thumb-stage[data-html-thumb]");
       for (const stage of stages) {
         if (!isUnlocked || !activeVaultRoot) return;
@@ -2200,7 +2978,7 @@
         const mountIframe = (dataUrl) => {
           if (!stage.isConnected) return;
           try {
-            const htmlText = new TextDecoder("utf-8").decode(dataUrlToUint8Array(dataUrl));
+            const htmlText = decodeDataUrlText(dataUrl);
             stage.innerHTML = `<iframe class="html-thumb-iframe" sandbox="allow-same-origin" loading="lazy" tabindex="-1"></iframe>`;
             const iframe = stage.querySelector(".html-thumb-iframe");
             iframe.srcdoc = htmlText;
@@ -2233,7 +3011,7 @@
       });
 
       for (const f of allFiles) {
-        const fname = (f.tag || "General").trim() || "General";
+        const fname = (f.tag || FORM_FOLDER_NAME).trim() || FORM_FOLDER_NAME;
         if (!folderMap.has(fname)) {
           folderMap.set(fname, { name: fname, count: 0, size: 0, latest: 0, order: folderMap.size });
         }
@@ -2266,8 +3044,26 @@
         return;
       }
 
-      filesGrid.innerHTML = folders.map(folder => `
-        <article class="folder-card" data-folder="${escapeHtml(folder.name)}">
+      filesGrid.innerHTML = folders.map(folder => {
+        const formSpecial = isFormFolder(folder.name);
+        const editBtns = formSpecial ? "" : `
+          <span class="folder-edit-actions">
+            <button class="folder-mini-btn" data-rename-folder="${escapeHtml(folder.name)}" title="फोल्डर का नाम बदलें">
+              <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </button>
+            <button class="folder-mini-btn folder-del-btn" data-delete-folder="${escapeHtml(folder.name)}" title="फोल्डर डिलीट करें">
+              <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              </svg>
+            </button>
+          </span>`;
+
+        return `
+        <article class="folder-card${formSpecial ? " is-form-folder" : ""}" data-folder="${escapeHtml(folder.name)}">
           <div class="folder-card-top">
             <div class="folder-icon-box">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -2276,52 +3072,42 @@
             </div>
             <div class="folder-card-right">
               <span class="folder-count-pill">${folder.count} ${folder.count === 1 ? "file" : "files"}</span>
-              <span class="folder-edit-actions">
-                <button class="folder-mini-btn" data-rename-folder="${escapeHtml(folder.name)}" title="फोल्डर का नाम बदलें">
-                  <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                    <path d="M12 20h9"></path>
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                  </svg>
-                </button>
-                <button class="folder-mini-btn folder-del-btn" data-delete-folder="${escapeHtml(folder.name)}" title="फोल्डर डिलीट करें">
-                  <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                  </svg>
-                </button>
-              </span>
+              ${editBtns}
             </div>
           </div>
           <div class="folder-name" title="${escapeHtml(folder.name)}">${escapeHtml(folder.name)}</div>
           <div class="folder-meta">
-            <span>${formatBytes(folder.size)}</span>
+            <span>${formSpecial ? "HTML Only • Sync" : formatBytes(folder.size)}</span>
             <span>Open →</span>
           </div>
-        </article>
-      `).join("");
+        </article>`;
+      }).join("");
     }
 
     function renderFiles() {
       const q = searchInput.value.trim().toLowerCase();
 
-      // Open karne par koi folder khula nahi milega (All show nahi hoga)
       if (!activeFolder && !q) {
         renderFolders();
         return;
       }
 
-      typeFiltersEl.style.display = "flex";
+      const inForm = activeFolder && isFormFolder(activeFolder);
+      typeFiltersEl.style.display = inForm ? "none" : "flex";
+
       if (activeFolder) {
         folderBar.style.display = "flex";
         activeFolderName.textContent = activeFolder;
+        formFolderBadge.style.display = inForm ? "inline-flex" : "none";
       } else {
         folderBar.style.display = "none";
+        formFolderBadge.style.display = "none";
       }
 
       let list = allFiles.filter(f => {
-        const fTag = (f.tag || "General").trim() || "General";
+        const fTag = (f.tag || FORM_FOLDER_NAME).trim() || FORM_FOLDER_NAME;
         if (activeFolder && fTag !== activeFolder) return false;
-        if (currentFilter !== "all" && f.kind !== currentFilter) return false;
+        if (!inForm && currentFilter !== "all" && f.kind !== currentFilter) return false;
         if (q) {
           const hay = `${f.name} ${f.tag || ""} ${f.kind} ${f.htmlTitle || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -2352,7 +3138,7 @@
               <polyline points="13 2 13 9 20 9"></polyline>
             </svg>
             <h3>कोई फाइल नहीं मिली</h3>
-            <p>इस फोल्डर में ऊपर "Upload" बटन से फाइल जोड़ें।</p>
+            <p>${inForm ? 'इस Form फोल्डर में ऊपर "Upload" बटन से HTML फाइल जोड़ें।' : 'इस फोल्डर में ऊपर "Upload" बटन से फाइल जोड़ें।'}</p>
           </div>`;
         return;
       }
@@ -2385,7 +3171,7 @@
               </div>
             </div>
 
-            <div class="card-thumb" data-action="view" title="नई विंडो में खोलने के लिए टैप करें">
+            <div class="card-thumb" data-action="view" title="खोलने के लिए टैप करें">
               ${getThumbHtml(file)}
               <span class="type-badge ${file.kind}">${file.kind.toUpperCase()}</span>
               ${file.tag ? `<span class="tag-badge">${escapeHtml(file.tag)}</span>` : ""}
@@ -2446,7 +3232,9 @@
         document.querySelectorAll(".tab-pill").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
         if (Array.from(uploadTag.options).some(opt => opt.value === activeFolder)) {
           uploadTag.value = activeFolder;
+          updateUploadAccept();
         }
+        pushNavRoute("folder", activeFolder);
         renderFiles();
         return;
       }
@@ -2488,9 +3276,13 @@
 
     async function renameFile(file) {
       if (!activeVaultRoot) return;
-      pauseAutoLockForDialog(30000);
-      const newName = prompt("नया फाइल नाम लिखें:", file.name);
-      resumeAutoLockAfterDialog(300);
+      const newName = await showModalDialog({
+        title: "फाइल का नाम बदलें",
+        message: "नया फाइल नाम लिखें:",
+        input: true,
+        defaultValue: file.name,
+        confirmText: "Save"
+      });
       if (!newName || !newName.trim() || newName.trim() === file.name) return;
       try {
         await update(ref(db, `${activeVaultRoot}/meta/${file.id}`), { name: newName.trim() });
@@ -2502,13 +3294,18 @@
 
     async function deleteFile(file) {
       if (!activeVaultRoot) return;
-      pauseAutoLockForDialog(30000);
-      const ok = confirm(`क्या आप "${file.name}" को हमेशा के लिए डिलीट करना चाहते हैं?`);
-      resumeAutoLockAfterDialog(300);
+      const ok = await showModalDialog({
+        title: "फाइल डिलीट करें",
+        message: `क्या आप "${file.name}" को हमेशा के लिए डिलीट करना चाहते हैं?`,
+        confirmText: "Delete",
+        danger: true
+      });
       if (!ok) return;
       try {
         await remove(ref(db, `${activeVaultRoot}/meta/${file.id}`));
         await remove(ref(db, `${activeVaultRoot}/chunks/${file.id}`));
+        await remove(ref(db, `${activeVaultRoot}/formData/${file.id}`));
+        lsRemove("cv_form_data_" + file.id);
         dataCache.delete(file.id);
         showToast("फाइल डिलीट हो गई!");
       } catch {
@@ -2516,7 +3313,7 @@
       }
     }
 
-    // ================= 11. FETCH CHUNKED FILE DATA =================
+    // ================= 13. FETCH CHUNKED FILE DATA =================
     async function fetchFileDataUrl(file) {
       if (dataCache.has(file.id)) return dataCache.get(file.id);
       if (!activeVaultRoot) throw new Error("Vault locked");
@@ -2529,78 +3326,490 @@
       return dataUrl;
     }
 
-    // ================= 12. FULL NEW-WINDOW FILE VIEWER =================
-    async function openViewer(file) {
-      pauseAutoLockForDialog(20000);
-      const newWin = window.open("", "_blank");
-      if (!newWin) {
-        resumeAutoLockAfterDialog(300);
-        showToast("Popup blocked! कृपया ब्राउज़र में popups allow करें।");
-        return;
+    // ================= 14. FORM HTML CLOUD + LOCAL SYNC BRIDGE =================
+    function setViewerSyncState(state, text) {
+      viewerSyncBadge.className = "viewer-sync-badge " + state;
+      viewerSyncBadge.textContent = text;
+    }
+
+    async function loadMergedFormData(fileId) {
+      let localData = null;
+      try {
+        const raw = lsGet("cv_form_data_" + fileId);
+        if (raw) localData = JSON.parse(raw);
+      } catch {}
+
+      let cloudData = null;
+      try {
+        const snap = await get(ref(db, `${activeVaultRoot}/formData/${fileId}`));
+        const val = snap.val();
+        if (val && typeof val === "object") cloudData = val;
+      } catch {}
+
+      const localTs = Number(localData?.updatedAt || 0);
+      const cloudTs = Number(cloudData?.updatedAt || 0);
+
+      if (cloudData && cloudTs >= localTs) {
+        lsSet("cv_form_data_" + fileId, JSON.stringify(cloudData));
+        return {
+          storage: cloudData.storage || {},
+          inputs: cloudData.inputs || {},
+          updatedAt: cloudTs
+        };
       }
 
-      newWin.document.write(`<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(file.name)}</title>
-  <style>
-    body { margin:0; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:system-ui,sans-serif; background:#0f172a; color:#f8fafc; gap:12px; }
-    .sp { width:34px; height:34px; border:3px solid rgba(255,255,255,0.2); border-top-color:#3b82f6; border-radius:50%; animation:s .7s linear infinite; }
-    @keyframes s { to { transform:rotate(360deg); } }
-  </style>
-</head>
-<body>
-  <div class="sp"></div>
-  <div>${escapeHtml(file.name)} लोड हो रही है...</div>
-</body>
-</html>`);
-      newWin.document.close();
+      if (localData && localTs > cloudTs) {
+        // Push newer local data up to Firebase immediately
+        try {
+          await set(ref(db, `${activeVaultRoot}/formData/${fileId}`), localData);
+        } catch {}
+        return {
+          storage: localData.storage || {},
+          inputs: localData.inputs || {},
+          updatedAt: localTs
+        };
+      }
 
-      try {
-        const dataUrl = await fetchFileDataUrl(file);
-        const blobUrl = dataUrlToBlobUrl(dataUrl, file.mime);
+      return { storage: {}, inputs: {}, updatedAt: 0 };
+    }
 
-        if (file.kind === "pdf" || file.kind === "html") {
-          newWin.location.replace(blobUrl);
-        } else if (file.kind === "img") {
-          newWin.document.open();
-          newWin.document.write(`<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(file.name)}</title>
-  <style>
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:#0f172a; width:100vw; height:100vh; overflow:auto; display:flex; align-items:center; justify-content:center; }
-    img { max-width:100vw; max-height:100vh; width:auto; height:auto; object-fit:contain; display:block; }
-    .bar { position:fixed; top:10px; right:10px; display:flex; gap:6px; z-index:10; }
-    .bar button { padding:6px 12px; border:none; border-radius:999px; background:rgba(15,23,42,0.82); color:#fff; font-size:12px; font-weight:600; cursor:pointer; border:1px solid rgba(255,255,255,0.2); }
-    @media print { .bar { display:none; } body { background:#fff; } }
-  </style>
-</head>
-<body>
-  <div class="bar">
-    <button onclick="window.print()">Print</button>
-    <button onclick="const a=document.createElement('a');a.href='${blobUrl}';a.download='${escapeHtml(file.name)}';a.click();">Download</button>
-  </div>
-  <img src="${blobUrl}" alt="${escapeHtml(file.name)}" />
-</body>
-</html>`);
-          newWin.document.close();
+    function buildFormSyncBridgeScript(fileId, initData) {
+      const safeId = JSON.stringify(fileId);
+      const safeInit = JSON.stringify(initData).replace(/<\/script/gi, "<\\/script");
+      return `<script data-cv-bridge="1">
+(function(){
+  var FILE_ID = ${safeId};
+  var INIT = ${safeInit};
+  var LS_KEY = "cv_form_data_" + FILE_ID;
+  var STORE = Object.assign({}, (INIT && INIT.storage) || {});
+  var INPUTS = Object.assign({}, (INIT && INIT.inputs) || {});
+  var REAL_LS = null;
+  try { REAL_LS = window.localStorage; } catch(e) {}
+  var syncTimer = null;
+  var hasStorageWrites = Object.keys(STORE).length > 0;
+
+  function saveLocal(payload) {
+    try {
+      if (REAL_LS) REAL_LS.setItem(LS_KEY, JSON.stringify(payload));
+    } catch(e) {}
+  }
+
+  function sendToParent(immediate) {
+    var payload = {
+      storage: Object.assign({}, STORE),
+      inputs: Object.assign({}, INPUTS),
+      updatedAt: Date.now()
+    };
+    saveLocal(payload);
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "CV_FORM_SAVE", fileId: FILE_ID, payload: payload, immediate: !!immediate }, "*");
+      }
+    } catch(e) {}
+  }
+
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){ sendToParent(false); }, 350);
+  }
+
+  // Per-file isolated localStorage proxy synced to both local & CloudVault server
+  var api = {
+    getItem: function(k) {
+      k = String(k);
+      return Object.prototype.hasOwnProperty.call(STORE, k) ? STORE[k] : null;
+    },
+    setItem: function(k, v) {
+      k = String(k);
+      STORE[k] = String(v);
+      hasStorageWrites = true;
+      scheduleSync();
+    },
+    removeItem: function(k) {
+      k = String(k);
+      delete STORE[k];
+      hasStorageWrites = true;
+      scheduleSync();
+    },
+    clear: function() {
+      Object.keys(STORE).forEach(function(k){ delete STORE[k]; });
+      hasStorageWrites = true;
+      scheduleSync();
+    },
+    key: function(i) {
+      var keys = Object.keys(STORE);
+      return i >= 0 && i < keys.length ? keys[i] : null;
+    }
+  };
+
+  var proxyStorage = new Proxy(api, {
+    get: function(target, prop) {
+      if (prop === "length") return Object.keys(STORE).length;
+      if (prop in target) return target[prop].bind(target);
+      var k = String(prop);
+      return Object.prototype.hasOwnProperty.call(STORE, k) ? STORE[k] : undefined;
+    },
+    set: function(target, prop, value) {
+      var k = String(prop);
+      if (k in target || k === "length") return true;
+      STORE[k] = String(value);
+      hasStorageWrites = true;
+      scheduleSync();
+      return true;
+    },
+    deleteProperty: function(target, prop) {
+      var k = String(prop);
+      delete STORE[k];
+      hasStorageWrites = true;
+      scheduleSync();
+      return true;
+    },
+    has: function(target, prop) {
+      return (prop in target) || Object.prototype.hasOwnProperty.call(STORE, String(prop));
+    },
+    ownKeys: function() {
+      return Object.keys(STORE);
+    },
+    getOwnPropertyDescriptor: function(target, prop) {
+      var k = String(prop);
+      if (Object.prototype.hasOwnProperty.call(STORE, k)) {
+        return { enumerable: true, configurable: true, value: STORE[k] };
+      }
+      return undefined;
+    }
+  });
+
+  try {
+    Object.defineProperty(window, "localStorage", {
+      value: proxyStorage,
+      configurable: true,
+      enumerable: true
+    });
+  } catch(e) {}
+
+  // Automatic DOM form field capture & restore
+  function getFieldKey(el) {
+    if (!el || !el.tagName) return null;
+    var tag = el.tagName.toLowerCase();
+    var type = (el.type || "").toLowerCase();
+    if (tag === "input" && (type === "file" || type === "password" || type === "submit" || type === "button" || type === "reset")) return null;
+    if (el.id) return "id:" + el.id;
+    if (el.name) {
+      if (type === "radio" || type === "checkbox") return "name:" + el.name + ":" + (el.value || "");
+      return "name:" + el.name;
+    }
+    var allSame = document.querySelectorAll(tag);
+    var idx = Array.prototype.indexOf.call(allSame, el);
+    return "idx:" + tag + ":" + type + ":" + idx;
+  }
+
+  function captureElement(el) {
+    if (!el) return;
+    var tag = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select") {
+      var key = getFieldKey(el);
+      if (!key) return;
+      var type = (el.type || "").toLowerCase();
+      if (type === "checkbox" || type === "radio") {
+        INPUTS[key] = { type: type, checked: !!el.checked };
+      } else {
+        INPUTS[key] = { type: type || tag, value: el.value };
+      }
+      scheduleSync();
+    } else if (el.isContentEditable) {
+      var ckey = el.id ? "ce:" + el.id : null;
+      if (ckey) {
+        INPUTS[ckey] = { type: "contenteditable", html: el.innerHTML };
+        scheduleSync();
+      }
+    }
+  }
+
+  function captureAllInputs() {
+    document.querySelectorAll("input, textarea, select, [contenteditable='true']").forEach(captureElement);
+  }
+
+  function restoreInputs() {
+    if (!INPUTS || !Object.keys(INPUTS).length) return;
+    document.querySelectorAll("input, textarea, select").forEach(function(el) {
+      var key = getFieldKey(el);
+      if (!key || !Object.prototype.hasOwnProperty.call(INPUTS, key)) return;
+      var saved = INPUTS[key];
+      var type = (el.type || "").toLowerCase();
+      if (type === "checkbox" || type === "radio") {
+        if (typeof saved.checked === "boolean" && (!hasStorageWrites || el.checked !== saved.checked)) {
+          if (!hasStorageWrites) el.checked = saved.checked;
         }
-        resumeAutoLockAfterDialog(1000);
-      } catch (err) {
-        newWin.document.open();
-        newWin.document.write(`<p style="font-family:system-ui;padding:24px;color:#dc2626;">फाइल लोड नहीं हो सकी: ${escapeHtml(err.message)}</p>`);
-        newWin.document.close();
-        resumeAutoLockAfterDialog(500);
+      } else if (typeof saved.value === "string") {
+        if (!hasStorageWrites || el.value === "" || el.value === el.defaultValue) {
+          el.value = saved.value;
+        }
+      }
+    });
+    document.querySelectorAll("[contenteditable='true']").forEach(function(el) {
+      if (!el.id) return;
+      var ckey = "ce:" + el.id;
+      if (Object.prototype.hasOwnProperty.call(INPUTS, ckey) && !hasStorageWrites) {
+        el.innerHTML = INPUTS[ckey].html || "";
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(restoreInputs, 60);
+  });
+  document.addEventListener("input", function(e){ captureElement(e.target); }, true);
+  document.addEventListener("change", function(e){ captureElement(e.target); }, true);
+
+  window.addEventListener("message", function(e) {
+    if (e.data && e.data.type === "CV_FLUSH_NOW") {
+      captureAllInputs();
+      clearTimeout(syncTimer);
+      sendToParent(true);
+    }
+  });
+
+  window.addEventListener("pagehide", function() {
+    captureAllInputs();
+    clearTimeout(syncTimer);
+    sendToParent(true);
+  });
+})();
+<\/script>`;
+    }
+
+    function injectBridgeIntoHtml(htmlText, bridgeScript) {
+      if (/<head[^>]*>/i.test(htmlText)) {
+        return htmlText.replace(/<head[^>]*>/i, (m) => m + "\n" + bridgeScript);
+      }
+      if (/<html[^>]*>/i.test(htmlText)) {
+        return htmlText.replace(/<html[^>]*>/i, (m) => m + "\n<head>" + bridgeScript + "</head>");
+      }
+      return bridgeScript + "\n" + htmlText;
+    }
+
+    function flushActiveFormIframe() {
+      const iframe = viewerBody.querySelector("iframe.viewer-iframe");
+      if (iframe && iframe.contentWindow) {
+        try { iframe.contentWindow.postMessage({ type: "CV_FLUSH_NOW" }, "*"); } catch {}
       }
     }
 
-    // ================= 13. ORIGINAL QUALITY PRINT (PDF & IMAGE ONLY) =================
+    window.addEventListener("message", async (e) => {
+      if (!e.data || e.data.type !== "CV_FORM_SAVE") return;
+      const { fileId, payload, immediate } = e.data;
+      if (!fileId || !payload) return;
+
+      // Always save locally
+      lsSet("cv_form_data_" + fileId, JSON.stringify(payload));
+      viewerState.lastSavedAt = payload.updatedAt || Date.now();
+
+      if (!activeVaultRoot) {
+        if (viewerState.isOpen && viewerState.file?.id === fileId) {
+          setViewerSyncState("offline", "💾 Local Saved");
+        }
+        return;
+      }
+
+      if (viewerState.isOpen && viewerState.file?.id === fileId) {
+        setViewerSyncState("saving", "⏳ Saving...");
+      }
+
+      try {
+        await set(ref(db, `${activeVaultRoot}/formData/${fileId}`), payload);
+        if (viewerState.isOpen && viewerState.file?.id === fileId) {
+          setViewerSyncState("synced", "☁️ Cloud Synced");
+        }
+        if (immediate) showToast("Form डेटा लोकल और सर्वर पर सेव हो गया ✓", 1800);
+      } catch {
+        if (viewerState.isOpen && viewerState.file?.id === fileId) {
+          setViewerSyncState("offline", "💾 Local Only");
+        }
+      }
+    });
+
+    // ================= 15. FULL-SCREEN IN-APP FILE VIEWER =================
+    function closeViewer(fromRouteSync = false) {
+      if (!viewerState.isOpen) return;
+      if (viewerState.isFormSync) flushActiveFormIframe();
+      if (unsubscribeFormCloud) { unsubscribeFormCloud(); unsubscribeFormCloud = null; }
+      if (viewerState.blobUrl) {
+        setTimeout(() => { try { URL.revokeObjectURL(viewerState.blobUrl); } catch {} }, 800);
+      }
+      viewerState = { isOpen: false, file: null, dataUrl: null, blobUrl: null, textContent: "", isFormSync: false, lastSavedAt: 0 };
+      viewerBody.innerHTML = "";
+      inAppViewer.classList.remove("open");
+      inAppViewer.setAttribute("aria-hidden", "true");
+      viewerSyncBadge.className = "viewer-sync-badge";
+
+      if (!fromRouteSync) {
+        if (navDepth > 0 && window.location.hash.startsWith("#viewer=")) {
+          navDepth = Math.max(0, navDepth - 1);
+          window.history.back();
+        } else {
+          replaceNavRoute(activeFolder ? "folder" : "folders", activeFolder || "");
+        }
+      }
+    }
+
+    viewerBackBtn.addEventListener("click", () => closeViewer(false));
+
+    viewerSyncBtn.addEventListener("click", () => {
+      if (viewerState.isFormSync) {
+        setViewerSyncState("saving", "⏳ Saving...");
+        flushActiveFormIframe();
+      }
+    });
+
+    viewerCopyBtn.addEventListener("click", async () => {
+      const txt = viewerState.textContent || "";
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast("टेक्स्ट कॉपी हो गया!");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("टेक्स्ट कॉपी हो गया!");
+      }
+    });
+
+    viewerPrintBtn.addEventListener("click", async () => {
+      const f = viewerState.file;
+      if (!f || !viewerState.dataUrl) return;
+      if (f.kind === "pdf") {
+        await printOriginalPdf(viewerState.dataUrl, viewerState.blobUrl);
+      } else if (f.kind === "img") {
+        printOriginalImage(viewerState.dataUrl, f.name);
+      } else if (f.kind === "txt") {
+        printOriginalText(viewerState.dataUrl, f.name);
+      } else if (f.kind === "html") {
+        const iframe = viewerBody.querySelector("iframe.viewer-iframe");
+        if (iframe && iframe.contentWindow) {
+          pauseAutoLockForDialog(120000);
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          } catch {
+            showToast("Print उपलब्ध नहीं है");
+          }
+        }
+      }
+    });
+
+    viewerDownloadBtn.addEventListener("click", () => {
+      if (viewerState.file) downloadFile(viewerState.file, viewerState.dataUrl);
+    });
+
+    viewerNewTabBtn.addEventListener("click", () => {
+      if (!viewerState.blobUrl) return;
+      pauseAutoLockForDialog(15000);
+      window.open(viewerState.blobUrl, "_blank");
+    });
+
+    async function openViewer(file, fromRouteSync = false) {
+      if (viewerState.isOpen) closeViewer(true);
+
+      const isFormHtml = file.kind === "html" && isFormFolder(file.tag);
+      viewerState = {
+        isOpen: true,
+        file,
+        dataUrl: null,
+        blobUrl: null,
+        textContent: "",
+        isFormSync: isFormHtml,
+        lastSavedAt: 0
+      };
+
+      viewerTitle.textContent = file.name;
+      viewerSyncBadge.className = "viewer-sync-badge";
+      viewerSyncBtn.style.display = isFormHtml ? "inline-flex" : "none";
+      viewerCopyBtn.style.display = file.kind === "txt" ? "inline-flex" : "none";
+      viewerPrintBtn.style.display = "inline-flex";
+      viewerNewTabBtn.style.display = isFormHtml ? "none" : "inline-flex";
+
+      viewerBody.innerHTML = `<div class="viewer-loader"><div class="spinner"></div><div>${escapeHtml(file.name)} लोड हो रही है...</div></div>`;
+      inAppViewer.classList.add("open");
+      inAppViewer.setAttribute("aria-hidden", "false");
+      if (!fromRouteSync) pushNavRoute("viewer", activeFolder || "", file.id);
+
+      try {
+        const dataUrl = await fetchFileDataUrl(file);
+        if (!viewerState.isOpen || viewerState.file?.id !== file.id) return;
+        viewerState.dataUrl = dataUrl;
+
+        if (file.kind === "html") {
+          let htmlText = decodeDataUrlText(dataUrl);
+          if (isFormHtml) {
+            setViewerSyncState("saving", "⏳ Loading Sync...");
+            const merged = await loadMergedFormData(file.id);
+            if (!viewerState.isOpen || viewerState.file?.id !== file.id) return;
+            viewerState.lastSavedAt = merged.updatedAt || 0;
+            const bridge = buildFormSyncBridgeScript(file.id, merged);
+            htmlText = injectBridgeIntoHtml(htmlText, bridge);
+            setViewerSyncState("synced", "☁️ Cloud Synced");
+
+            // Listen for remote updates from other devices
+            if (unsubscribeFormCloud) unsubscribeFormCloud();
+            unsubscribeFormCloud = onValue(ref(db, `${activeVaultRoot}/formData/${file.id}`), (snap) => {
+              const val = snap.val();
+              if (!val || !val.updatedAt) return;
+              if (val.updatedAt > viewerState.lastSavedAt + 1500) {
+                lsSet("cv_form_data_" + file.id, JSON.stringify(val));
+                showToast("दूसरे डिवाइस से नया डेटा सिंक हुआ — फाइल दोबारा खोलें", 3200);
+              }
+            });
+          }
+
+          const htmlBlob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
+          const blobUrl = URL.createObjectURL(htmlBlob);
+          viewerState.blobUrl = blobUrl;
+          viewerBody.innerHTML = `<iframe class="viewer-iframe" src="${blobUrl}"></iframe>`;
+        } else if (file.kind === "txt") {
+          const textContent = decodeDataUrlText(dataUrl);
+          viewerState.textContent = textContent;
+          viewerState.blobUrl = dataUrlToBlobUrl(dataUrl, "text/plain;charset=utf-8");
+          viewerBody.innerHTML = `<div class="viewer-txt-wrap"><pre class="viewer-txt-pre">${escapeHtml(textContent)}</pre></div>`;
+        } else if (file.kind === "img") {
+          const blobUrl = dataUrlToBlobUrl(dataUrl, file.mime);
+          viewerState.blobUrl = blobUrl;
+          viewerBody.innerHTML = `<div class="viewer-img-wrap"><img src="${blobUrl}" alt="${escapeHtml(file.name)}" /></div>`;
+        } else if (file.kind === "pdf") {
+          const blobUrl = dataUrlToBlobUrl(dataUrl, "application/pdf");
+          viewerState.blobUrl = blobUrl;
+          if (!IS_MOBILE) {
+            viewerBody.innerHTML = `<iframe class="viewer-iframe" src="${blobUrl}"></iframe>`;
+          } else if (window.pdfjsLib) {
+            viewerBody.innerHTML = `<div class="viewer-pdf-pages" id="pdfPagesWrap"><div class="viewer-loader" style="color:#fff;"><div class="spinner"></div><div>PDF पेज रेंडर हो रहे हैं...</div></div></div>`;
+            const wrap = document.getElementById("pdfPagesWrap");
+            const bytes = dataUrlToUint8Array(dataUrl);
+            const doc = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+            if (!viewerState.isOpen || viewerState.file?.id !== file.id) return;
+            wrap.innerHTML = "";
+            for (let num = 1; num <= doc.numPages; num++) {
+              const page = await doc.getPage(num);
+              const vp0 = page.getViewport({ scale: 1 });
+              const scale = Math.min(2.2, (window.innerWidth - 24) / vp0.width * (window.devicePixelRatio || 1.5));
+              const viewport = page.getViewport({ scale });
+              const canvas = document.createElement("canvas");
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+              wrap.appendChild(canvas);
+            }
+          } else {
+            viewerBody.innerHTML = `<iframe class="viewer-iframe" src="${blobUrl}"></iframe>`;
+          }
+        }
+      } catch (err) {
+        viewerBody.innerHTML = `<div class="viewer-loader"><div style="color:var(--danger);font-weight:700;">फाइल लोड नहीं हो सकी: ${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
+    // ================= 16. ORIGINAL QUALITY PRINT (PDF, IMAGE, TXT) =================
     async function printOriginalPdf(dataUrl, existingBlobUrl = null) {
       pauseAutoLockForDialog(120000);
       try {
@@ -2708,6 +3917,33 @@
       }
     }
 
+    function printOriginalText(dataUrl, title = "Document") {
+      pauseAutoLockForDialog(120000);
+      const txt = decodeDataUrlText(dataUrl);
+      if (!IS_MOBILE) {
+        const doc = nativePrintFrame.contentWindow.document;
+        doc.open();
+        doc.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>${escapeHtml(title)}</title>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5pt; line-height: 1.55; padding: 24px; color: #000; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>${escapeHtml(txt)}</body>
+</html>`);
+        doc.close();
+        setTimeout(() => {
+          nativePrintFrame.contentWindow.focus();
+          nativePrintFrame.contentWindow.print();
+        }, 150);
+      } else {
+        printSheet.innerHTML = `<pre class="print-txt">${escapeHtml(txt)}</pre>`;
+        setTimeout(() => window.print(), 150);
+      }
+    }
+
     async function quickPrintFile(file) {
       if (file.kind === "html") return;
       showToast(`प्रिंट के लिए "${file.name}" लोड हो रही है...`);
@@ -2717,6 +3953,8 @@
           printOriginalImage(dataUrl, file.name);
         } else if (file.kind === "pdf") {
           await printOriginalPdf(dataUrl);
+        } else if (file.kind === "txt") {
+          printOriginalText(dataUrl, file.name);
         }
       } catch {
         showToast("फाइल प्रिंट के लिए लोड नहीं हो सकी");
